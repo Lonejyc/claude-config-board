@@ -4,63 +4,93 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Claude Config Board</title>
-<link rel="icon" href="data:,">
+<meta name="description" content="Voir, éditer et synchroniser la config Claude Code de ~/.claude.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23d97757'/%3E%3Cpath d='M9 10h14M9 16h14M9 22h8' stroke='%2314110f' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
   :root {
-    --bg: #14110f; --panel: #1d1916; --card: #241f1b; --line: #3a322c; --text: #f0e9e2; --muted: #a39a90;
-    --accent: #d97757; --ok: #7bc47f; --warn: #e5b567; --bad: #e66a6a; --info: #6aa7e6;
+    --bg: #14110f; --panel: #1b1714; --card: #211c18; --raise: #2a241f; --line: #3a322c; --text: #f0e9e2; --muted: #a39a90;
+    --accent: #d97757; --ok: #7bc47f; --warn: #e5b567; --bad: #e66a6a;
+    --font: "Avenir Next", "Segoe UI Variable Text", system-ui, sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, monospace;
+    --shadow: 0 0 0 1px #3a322c, -16px 0 48px #0a0705cc;
+    --z-scrim: 4; --z-drawer: 5;
   }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.5 ui-sans-serif, system-ui, sans-serif; }
-  button { font: inherit; color: inherit; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
-  button:hover:not(:disabled) { border-color: var(--accent); }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.55 var(--font); }
+  button, input, textarea { font: inherit; }
+  button { color: inherit; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; cursor: pointer; transition: background-color .15s, border-color .15s, transform .1s; }
+  button:hover:not(:disabled) { background: var(--raise); border-color: var(--muted); }
+  button:active:not(:disabled) { transform: scale(.98); }
   button:disabled { opacity: .45; cursor: not-allowed; }
   button.primary { background: var(--accent); border-color: var(--accent); color: #1a1310; font-weight: 600; }
+  button.primary:hover:not(:disabled) { background: #e48a6c; border-color: #e48a6c; }
   button.danger { color: var(--bad); }
-  input[type=search] { width: 260px; padding: 7px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--text); font: inherit; }
-  header { display: flex; align-items: center; gap: 20px; padding: 14px 24px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
-  header h1 { font-size: 18px; margin: 0; }
-  header h1 small { color: var(--muted); font-weight: 400; margin-left: 8px; }
-  .stats { display: flex; gap: 8px; flex: 1; flex-wrap: wrap; }
-  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 2px 12px; color: var(--muted); }
-  .stat b { color: var(--text); margin-right: 4px; }
-  .layout { display: grid; grid-template-columns: 220px 1fr; min-height: calc(100vh - 62px); }
-  nav { border-right: 1px solid var(--line); padding: 16px 12px; display: flex; flex-direction: column; gap: 2px; }
-  nav h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 14px 8px 4px; }
+  button.link { background: none; border: 0; padding: 0 2px; color: var(--accent); font-size: 12.5px; font-weight: 500; }
+  button.link:hover:not(:disabled) { background: none; text-decoration: underline; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  input[type=search] { width: 280px; max-width: 100%; padding: 7px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--text); transition: border-color .15s; }
+  input[type=search]:hover { border-color: var(--muted); }
+  input[type=checkbox] { accent-color: var(--accent); margin-top: 3px; }
+  .layout { display: grid; grid-template-columns: 232px 1fr; min-height: 100dvh; }
+  nav { position: sticky; top: 0; height: 100dvh; overflow-y: auto; background: var(--panel); padding: 20px 12px; display: flex; flex-direction: column; gap: 2px; }
+  .brand { padding: 0 8px 12px; display: flex; flex-direction: column; gap: 2px; }
+  .brand h1 { margin: 0; font-size: 16px; font-weight: 650; letter-spacing: -.02em; }
+  .brand code { color: var(--muted); }
+  nav h2 { font-size: 12.5px; font-weight: 500; color: var(--muted); margin: 18px 8px 4px; }
   nav button { display: flex; justify-content: space-between; border: 0; background: none; text-align: left; border-radius: 6px; }
-  nav button.on { background: var(--card); color: var(--accent); }
-  nav .n { color: var(--muted); }
-  main { padding: 20px 24px; min-width: 0; position: relative; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; cursor: pointer; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-  .card:hover, .card.on { border-color: var(--accent); }
-  .card h3 { margin: 0; font-size: 14px; overflow-wrap: anywhere; }
+  nav button:hover:not(:disabled) { background: var(--card); }
+  nav button.on { background: var(--raise); color: var(--accent); font-weight: 600; }
+  nav .n { color: var(--muted); font-variant-numeric: tabular-nums; }
+  main { padding: 28px 36px 40px; min-width: 0; position: relative; }
+  main h2 { margin: 0 0 14px; font-size: 22px; font-weight: 650; letter-spacing: -.02em; }
+  main p { max-width: 65ch; color: var(--muted); text-wrap: pretty; }
+  .page-head { margin-bottom: 18px; }
+  .page-head h2 { margin: 0; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+  .card { background: var(--card); border-radius: 10px; padding: 14px 16px; cursor: pointer; display: flex; flex-direction: column; gap: 6px; min-width: 0; transition: background-color .15s, transform .15s; }
+  .card:hover { background: var(--raise); transform: translateY(-1px); }
+  .card.on { background: var(--raise); box-shadow: inset 0 0 0 1px var(--accent); }
+  .card h3 { margin: 0; font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
   .card p { margin: 0; color: var(--muted); font-size: 12.5px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
-  .badges { display: flex; gap: 6px; flex-wrap: wrap; }
-  .badge { font-size: 11px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
-  .badge.ok { color: var(--ok); border-color: var(--ok); } .badge.warn { color: var(--warn); border-color: var(--warn); }
-  .badge.bad { color: var(--bad); border-color: var(--bad); } .badge.info { color: var(--info); border-color: var(--info); }
-  .empty { color: var(--muted); padding: 40px 0; text-align: center; }
-  aside { position: fixed; top: 0; right: 0; bottom: 0; width: min(640px, 100vw); background: var(--panel); border-left: 1px solid var(--line); padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; box-shadow: -12px 0 40px #0008; z-index: 5; }
-  aside h2 { margin: 0; font-size: 17px; overflow-wrap: anywhere; }
-  aside .path { color: var(--muted); font: 12px ui-monospace, monospace; overflow-wrap: anywhere; }
-  aside textarea, aside pre { flex: 1; min-height: 0; width: 100%; margin: 0; padding: 12px; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 8px; font: 12.5px/1.5 ui-monospace, monospace; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; resize: none; }
+  .card p.none { font-style: italic; opacity: .7; }
+  .badges { display: flex; gap: 6px; flex-wrap: wrap; margin-top: auto; }
+  .badges:empty { display: none; }
+  .badge { font-size: 11.5px; padding: 1px 7px; border-radius: 4px; background: var(--raise); color: var(--muted); }
+  .card.on .badge { background: var(--line); }
+  .badge.ok { background: color-mix(in srgb, var(--ok) 16%, transparent); color: var(--ok); }
+  .badge.warn { background: color-mix(in srgb, var(--warn) 16%, transparent); color: var(--warn); }
+  .badge.bad { background: color-mix(in srgb, var(--bad) 16%, transparent); color: var(--bad); }
+  .empty { color: var(--muted); padding: 56px 0; text-align: center; }
+  .scrim { position: fixed; inset: 0; background: #14110f99; z-index: var(--z-scrim); }
+  aside { position: fixed; top: 0; right: 0; bottom: 0; width: min(640px, 100vw); background: var(--panel); padding: 22px 24px; display: flex; flex-direction: column; gap: 12px; box-shadow: var(--shadow); z-index: var(--z-drawer); }
+  aside h2 { margin: 0; font-size: 18px; font-weight: 650; letter-spacing: -.02em; overflow-wrap: anywhere; }
+  aside .path { color: var(--muted); font: 12px var(--mono); overflow-wrap: anywhere; }
+  aside textarea, aside pre { flex: 1; min-height: 0; width: 100%; margin: 0; padding: 14px; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 8px; font: 12.5px/1.6 var(--mono); overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; resize: none; }
+  aside textarea:focus-visible { outline-offset: 0; }
   .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
   .grow { flex: 1; }
-  .msg { padding: 10px 14px; border-radius: 8px; border: 1px solid var(--line); margin: 12px 0; }
-  .msg.ok { border-color: var(--ok); color: var(--ok); } .msg.bad { border-color: var(--bad); color: var(--bad); }
-  section.group { margin-bottom: 22px; }
-  section.group h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 6px; }
-  label.line { display: flex; gap: 10px; align-items: flex-start; padding: 6px 8px; border-radius: 6px; }
+  .bar { position: sticky; bottom: 0; padding: 14px 0; margin-top: 8px; background: linear-gradient(transparent, var(--bg) 35%); }
+  .msg { padding: 10px 14px; border-radius: 8px; margin: 0 0 16px; max-width: 80ch; }
+  .msg.ok { background: color-mix(in srgb, var(--ok) 14%, transparent); color: var(--ok); }
+  .msg.bad { background: color-mix(in srgb, var(--bad) 14%, transparent); color: var(--bad); }
+  section.group { margin-bottom: 24px; max-width: 80ch; }
+  section.group h3 { font-size: 14px; font-weight: 600; margin: 0 0 6px; display: flex; align-items: baseline; gap: 10px; }
+  label.line { display: flex; gap: 10px; align-items: flex-start; padding: 6px 8px; border-radius: 6px; cursor: pointer; transition: background-color .15s; }
   label.line:hover { background: var(--card); }
   label.line .t { min-width: 0; overflow-wrap: anywhere; } label.line small { display: block; color: var(--muted); }
-  .pill { font-size: 11px; padding: 1px 8px; border-radius: 6px; margin-right: 8px; }
-  .pill.new { background: #7bc47f33; color: var(--ok); } .pill.modified { background: #e5b56733; color: var(--warn); } .pill.same { background: var(--card); color: var(--muted); }
-  code { font: 12px ui-monospace, monospace; overflow-wrap: anywhere; }
-  .hookcmd { border-left: 3px solid var(--bad); padding: 4px 10px; margin: 4px 0; background: var(--card); border-radius: 0 6px 6px 0; }
-  .confetti { position: fixed; top: -10px; width: 8px; height: 14px; z-index: 20; pointer-events: none; animation: fall 2.2s ease-in forwards; }
-  @keyframes fall { to { transform: translateY(105vh) rotate(720deg); opacity: .8; } }
-  @media (max-width: 760px) { .layout { grid-template-columns: 1fr; } nav { flex-direction: row; flex-wrap: wrap; border-right: 0; border-bottom: 1px solid var(--line); } nav h2 { display: none; } }
+  .pill { font-size: 11.5px; padding: 1px 7px; border-radius: 4px; margin-right: 8px; }
+  .pill.new { background: color-mix(in srgb, var(--ok) 16%, transparent); color: var(--ok); } .pill.modified { background: color-mix(in srgb, var(--warn) 16%, transparent); color: var(--warn); } .pill.same { background: var(--card); color: var(--muted); }
+  code { font: 12px var(--mono); overflow-wrap: anywhere; }
+  .hookcmd { padding: 6px 10px; margin: 4px 0; background: color-mix(in srgb, var(--bad) 10%, var(--card)); border-radius: 6px; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+  @media (max-width: 760px) {
+    .layout { grid-template-columns: 1fr; }
+    nav { position: static; height: auto; flex-direction: row; flex-wrap: wrap; }
+    .brand { width: 100%; padding-bottom: 4px; }
+    nav h2 { display: none; }
+    main { padding: 20px 16px 32px; }
+  }
 </style>
 </head>
 <body>
@@ -90,18 +120,6 @@ async function api(method, url, body) {
   const j = await r.json()
   if (!r.ok) throw new Error(j.error)
   return j
-}
-function confetti() {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
-  const colors = ['#d97757', '#7bc47f', '#e5b567', '#6aa7e6', '#e66a6a']
-  for (let i = 0; i < 50; i++) {
-    const c = h('div', { class: 'confetti' })
-    c.style.left = Math.random() * 100 + 'vw'
-    c.style.background = colors[i % colors.length]
-    c.style.animationDelay = Math.random() * 0.5 + 's'
-    document.body.append(c)
-    setTimeout(() => c.remove(), 3000)
-  }
 }
 const items = cat => S.inv.items.filter(i => i.category === cat)
 const blockedReason = i => i.blocked ?? (i.secrets.length ? `secret détecté (${i.secrets[0].rule}, ${i.secrets[0].file}:${i.secrets[0].line})` : null)
@@ -139,10 +157,7 @@ const deleteItem = async () => {
 }
 const togglePlugin = it => run(() => api('POST', '/api/plugins/toggle', { name: it.name }), r => `${r.name} : ${r.enabled ? 'activé' : 'désactivé'}. Prise en compte au prochain démarrage de Claude Code.`)
   .then(() => { S.sel = S.inv.items.find(i => i.id === it.id); render() })
-const doExport = async () => {
-  const r = await run(() => api('POST', '/api/export', { ids: [...S.exp.ids], settingsKeys: [...S.exp.keys] }), r => `Exporté : ${r.items} éléments, ${r.files} fichiers dans ${r.dir}. Il ne reste qu'à commiter.`)
-  if (r) confetti()
-}
+const doExport = () => run(() => api('POST', '/api/export', { ids: [...S.exp.ids], settingsKeys: [...S.exp.keys] }), r => `Exporté : ${r.items} éléments, ${r.files} fichiers dans ${r.dir}. Il ne reste qu'à commiter.`)
 async function loadApply() {
   S.apply = null; S.confirmApply = false; render()
   S.apply = await api('GET', '/api/apply/preview').catch(e => ({ error: e.message }))
@@ -150,25 +165,26 @@ async function loadApply() {
 }
 const doApply = async () => {
   const r = await run(() => api('POST', '/api/apply'), r => `Appliqué : ${r.written} fichiers, ${r.settingsChanges} changements de réglages.${r.backup ? ` Sauvegarde : ${r.backup}` : ''}`)
-  if (r) { confetti(); loadApply() }
+  if (r) loadApply()
 }
 
 // ---- vues ----
 function card(it) {
   const badges = [
-    it.isLink && h('span', { class: 'badge info', title: it.linkTarget }, 'lien'),
+    it.isLink && h('span', { class: 'badge', title: it.linkTarget }, 'lien'),
     it.readonly && it.category !== 'plugins' && h('span', { class: 'badge' }, 'lecture seule'),
     it.category === 'plugins' && h('span', { class: 'badge ' + (it.enabled ? 'ok' : 'warn') }, it.enabled ? 'activé' : 'désactivé'),
-    blockedReason(it) && h('span', { class: 'badge bad', title: blockedReason(it) }, '⚠ secret'),
+    blockedReason(it) && h('span', { class: 'badge bad', title: blockedReason(it) }, 'secret'),
   ]
-  return h('div', { class: 'card' + (S.sel?.id === it.id ? ' on' : ''), onclick: () => openItem(it) },
-    h('h3', {}, it.name), h('p', {}, it.desc || '—'), h('div', { class: 'badges' }, badges))
+  return h('div', { class: 'card' + (S.sel?.id === it.id ? ' on' : ''), role: 'button', tabindex: 0, onclick: () => openItem(it),
+    onkeydown: e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openItem(it) } } },
+    h('h3', {}, it.name), h('p', { class: it.desc ? '' : 'none' }, it.desc || 'Pas de description'), h('div', { class: 'badges' }, badges))
 }
 function grid() {
   const cat = S.tab.slice(4)
   const q = S.q.trim().toLowerCase()
   const list = items(cat).filter(i => !q || `${i.name} ${i.desc}`.toLowerCase().includes(q))
-  return list.length ? h('div', { class: 'grid' }, list.map(card)) : h('div', { class: 'empty' }, q ? 'Aucun résultat.' : 'Rien ici.')
+  return list.length ? h('div', { class: 'grid' }, list.map(card)) : h('div', { class: 'empty' }, q ? `Aucun résultat pour « ${S.q.trim()} ».` : 'Aucun élément dans cette catégorie.')
 }
 function drawer() {
   const it = S.sel
@@ -188,7 +204,7 @@ function drawer() {
     : h('pre', {}, content ?? 'Chargement…')
   return h('aside', {}, h('h2', {}, it.name),
     h('div', { class: 'path' }, it.display + (it.linkTarget ? ` → ${it.linkTarget}` : '')),
-    it.isLink && !it.readonly && h('div', { class: 'badge info' }, 'Lien symbolique : modifier édite la cible, supprimer ne retire que le lien.'),
+    it.isLink && !it.readonly && h('div', { class: 'badge' }, 'Lien symbolique : modifier édite la cible, supprimer ne retire que le lien.'),
     actions, body)
 }
 function exportView() {
@@ -198,22 +214,22 @@ function exportView() {
     const free = list.filter(i => !blockedReason(i))
     const all = free.length > 0 && free.every(i => S.exp.ids.has(i.id))
     return h('section', { class: 'group' },
-      h('h3', {}, label, ' ', h('button', { onclick: () => { free.forEach(i => all ? S.exp.ids.delete(i.id) : S.exp.ids.add(i.id)); render() } }, all ? 'Tout décocher' : 'Tout cocher')),
+      h('h3', {}, label, ' ', h('button', { class: 'link', onclick: () => { free.forEach(i => all ? S.exp.ids.delete(i.id) : S.exp.ids.add(i.id)); render() } }, all ? 'Tout décocher' : 'Tout cocher')),
       list.map(i => {
         const why = blockedReason(i)
         return h('label', { class: 'line' },
           h('input', { type: 'checkbox', checked: S.exp.ids.has(i.id), disabled: !!why, onchange: e => { e.target.checked ? S.exp.ids.add(i.id) : S.exp.ids.delete(i.id); render() } }),
-          h('span', { class: 't' }, i.name, h('small', {}, why ? '⚠ Bloqué : ' + why : (i.desc || i.display))))
+          h('span', { class: 't' }, i.name, h('small', {}, why ? 'Bloqué : ' + why : (i.desc || i.display))))
       }))
   })
   const keys = h('section', { class: 'group' }, h('h3', {}, 'Réglages (settings.json)'),
     S.inv.settingsKeys.map(k => h('label', { class: 'line' },
       h('input', { type: 'checkbox', checked: S.exp.keys.has(k.key), disabled: k.secrets.length > 0, onchange: e => { e.target.checked ? S.exp.keys.add(k.key) : S.exp.keys.delete(k.key) } }),
-      h('span', { class: 't' }, k.key, h('small', {}, k.secrets.length ? '⚠ Bloqué : secret détecté' : k.preview)))))
+      h('span', { class: 't' }, k.key, h('small', {}, k.secrets.length ? 'Bloqué : secret détecté' : k.preview)))))
   return [
     h('p', {}, 'Choisis ce qui part dans ', h('code', {}, 'config/'), '. Ton dossier personnel devient ', h('code', {}, '{{HOME}}'), ' dans les fichiers exportés, et tout ce qui ressemble à un secret est bloqué. Les hooks sont décochés par défaut : ils exécutent des commandes propres à ta machine.'),
-    h('div', { class: 'row', style: 'margin-bottom:18px' }, h('button', { class: 'primary', onclick: doExport, disabled: !S.exp.ids.size && !S.exp.keys.size }, `Exporter (${S.exp.ids.size} éléments, ${S.exp.keys.size} réglages)`)),
-    groups, keys]
+    groups, keys,
+    h('div', { class: 'bar' }, h('button', { class: 'primary', onclick: doExport, disabled: !S.exp.ids.size && !S.exp.keys.size }, `Exporter (${S.exp.ids.size} éléments, ${S.exp.keys.size} réglages)`))]
 }
 function applyView() {
   const a = S.apply
@@ -223,7 +239,7 @@ function applyView() {
   const hooks = a.changes.filter(c => c.kind === 'hook')
   return [
     h('p', {}, `Contenu de config/ (exporté le ${new Date(a.exported).toLocaleString('fr-FR')}) comparé à ton ~/.claude. L'application ajoute et met à jour, elle ne supprime rien, et sauvegarde ce qu'elle remplace.`),
-    hooks.length > 0 && h('div', { class: 'msg bad' }, `⚠ ${hooks.length} hook(s) vont être ajoutés : ils exécuteront ces commandes sur cette machine. Relis-les avant d'appliquer, surtout si config/ vient d'un autre dev.`),
+    hooks.length > 0 && h('div', { class: 'msg bad' }, `${hooks.length} hook(s) vont être ajoutés : ils exécuteront ces commandes sur cette machine. Relis-les avant d'appliquer, surtout si config/ vient d'un autre dev.`),
     a.files.length > 0 && h('section', { class: 'group' }, h('h3', {}, 'Fichiers'),
       a.files.map(f => h('div', {}, h('span', { class: 'pill ' + f.status }, { new: 'nouveau', modified: 'modifié', same: 'identique' }[f.status]), h('code', {}, f.rel)))),
     a.changes.length > 0 && h('section', { class: 'group' }, h('h3', {}, 'Réglages'),
@@ -240,22 +256,20 @@ function render() {
   const app = document.getElementById('app')
   if (!S.inv) return app.replaceChildren(h('div', { class: 'empty' }, 'Chargement…'))
   const count = c => items(c).length
-  const stats = [['skills', 'skills', count('skills') + count('synced')], ['agents', 'agents', count('agents')], ['plugins', 'plugins', count('plugins')], ['hooks', 'hooks', items('hooks').filter(i => i.virtual).length], ['commands', 'commandes', count('commands')]]
-  const tab = (id, label, n) => h('button', { class: S.tab === id ? 'on' : '', onclick: () => { S.tab = id; S.sel = null; S.msg = null; S.q = ''; id === 'apply' ? loadApply() : render() } }, h('span', {}, label), n != null && h('span', { class: 'n' }, n))
+  const tab = (id, label, n) => h('button', { class: S.tab === id ? 'on' : '', 'aria-current': S.tab === id ? 'page' : false, onclick: () => { S.tab = id; S.sel = null; S.msg = null; S.q = ''; id === 'apply' ? loadApply() : render() } }, h('span', {}, label), n != null && h('span', { class: 'n' }, n))
   const t = S.tab
-  const search = h('input', { type: 'search', placeholder: 'Rechercher…', value: S.q, oninput: e => { S.q = e.target.value; document.getElementById('grid').replaceChildren(grid()) } })
+  const search = h('input', { type: 'search', placeholder: 'Rechercher…', 'aria-label': 'Rechercher', value: S.q, oninput: e => { S.q = e.target.value; document.getElementById('grid').replaceChildren(grid()) } })
   const main = t.startsWith('cat:')
-    ? [h('div', { class: 'row', style: 'margin-bottom:14px' }, h('h2', { style: 'margin:0' }, CAT_LABEL[t.slice(4)]), h('span', { class: 'grow' }), search), h('div', { id: 'grid' }, grid())]
-    : [h('h2', { style: 'margin-top:0' }, t === 'export' ? 'Exporter ma config' : 'Mettre à jour mon environnement'), t === 'export' ? exportView() : applyView()]
+    ? [h('div', { class: 'row page-head' }, h('h2', {}, CAT_LABEL[t.slice(4)]), h('span', { class: 'grow' }), search), h('div', { id: 'grid' }, grid())]
+    : [h('h2', {}, t === 'export' ? 'Exporter ma config' : 'Mettre à jour mon environnement'), t === 'export' ? exportView() : applyView()]
   app.replaceChildren(
-    h('header', {}, h('h1', {}, 'Claude Config Board', h('small', {}, S.inv.claudeDir)),
-      h('div', { class: 'stats' }, stats.map(([, l, n]) => h('span', { class: 'stat' }, h('b', {}, n), l)))),
     h('div', { class: 'layout' },
-      h('nav', {}, h('h2', {}, 'Explorer'), CATS.map(([c, l]) => tab('cat:' + c, l, count(c))), h('h2', {}, 'Synchroniser'), tab('export', 'Exporter'), tab('apply', 'Appliquer')),
-      h('main', {}, S.msg && h('div', { class: 'msg ' + (S.msg.ok ? 'ok' : 'bad') }, S.msg.text), main)),
-    S.sel && drawer())
+      h('nav', {}, h('div', { class: 'brand' }, h('h1', {}, 'Claude Config Board'), h('code', {}, S.inv.claudeDir)), h('h2', {}, 'Explorer'), CATS.map(([c, l]) => tab('cat:' + c, l, count(c))), h('h2', {}, 'Synchroniser'), tab('export', 'Exporter'), tab('apply', 'Appliquer')),
+      h('main', {}, S.msg && h('div', { class: 'msg ' + (S.msg.ok ? 'ok' : 'bad'), role: S.msg.ok ? 'status' : 'alert' }, S.msg.text), main)),
+    ...(S.sel ? [h('div', { class: 'scrim', onclick: () => S.draft === null && closeItem() }), drawer()] : []))
 }
 
+addEventListener('keydown', e => { if (e.key === 'Escape' && S.sel && S.draft === null) closeItem() })
 load().catch(e => document.getElementById('app').replaceChildren(h('div', { class: 'msg bad' }, e.message)))
 </script>
 </body>
