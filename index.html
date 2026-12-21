@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Config Board</title>
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #14110f; --panel: #1d1916; --card: #241f1b; --line: #3a322c; --text: #f0e9e2; --muted: #a39a90;
+    --accent: #d97757; --ok: #7bc47f; --warn: #e5b567; --bad: #e66a6a; --info: #6aa7e6;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.5 ui-sans-serif, system-ui, sans-serif; }
+  button { font: inherit; color: inherit; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+  button:hover:not(:disabled) { border-color: var(--accent); }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #1a1310; font-weight: 600; }
+  button.danger { color: var(--bad); }
+  input[type=search] { width: 260px; padding: 7px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--text); font: inherit; }
+  header { display: flex; align-items: center; gap: 20px; padding: 14px 24px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  header h1 { font-size: 18px; margin: 0; }
+  header h1 small { color: var(--muted); font-weight: 400; margin-left: 8px; }
+  .stats { display: flex; gap: 8px; flex: 1; flex-wrap: wrap; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 2px 12px; color: var(--muted); }
+  .stat b { color: var(--text); margin-right: 4px; }
+  .layout { display: grid; grid-template-columns: 220px 1fr; min-height: calc(100vh - 62px); }
+  nav { border-right: 1px solid var(--line); padding: 16px 12px; display: flex; flex-direction: column; gap: 2px; }
+  nav h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 14px 8px 4px; }
+  nav button { display: flex; justify-content: space-between; border: 0; background: none; text-align: left; border-radius: 6px; }
+  nav button.on { background: var(--card); color: var(--accent); }
+  nav .n { color: var(--muted); }
+  main { padding: 20px 24px; min-width: 0; position: relative; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; cursor: pointer; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .card:hover, .card.on { border-color: var(--accent); }
+  .card h3 { margin: 0; font-size: 14px; overflow-wrap: anywhere; }
+  .card p { margin: 0; color: var(--muted); font-size: 12.5px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+  .badges { display: flex; gap: 6px; flex-wrap: wrap; }
+  .badge { font-size: 11px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+  .badge.ok { color: var(--ok); border-color: var(--ok); } .badge.warn { color: var(--warn); border-color: var(--warn); }
+  .badge.bad { color: var(--bad); border-color: var(--bad); } .badge.info { color: var(--info); border-color: var(--info); }
+  .empty { color: var(--muted); padding: 40px 0; text-align: center; }
+  aside { position: fixed; top: 0; right: 0; bottom: 0; width: min(640px, 100vw); background: var(--panel); border-left: 1px solid var(--line); padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; box-shadow: -12px 0 40px #0008; z-index: 5; }
+  aside h2 { margin: 0; font-size: 17px; overflow-wrap: anywhere; }
+  aside .path { color: var(--muted); font: 12px ui-monospace, monospace; overflow-wrap: anywhere; }
+  aside textarea, aside pre { flex: 1; min-height: 0; width: 100%; margin: 0; padding: 12px; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 8px; font: 12.5px/1.5 ui-monospace, monospace; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; resize: none; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .grow { flex: 1; }
+  .msg { padding: 10px 14px; border-radius: 8px; border: 1px solid var(--line); margin: 12px 0; }
+  .msg.ok { border-color: var(--ok); color: var(--ok); } .msg.bad { border-color: var(--bad); color: var(--bad); }
+  section.group { margin-bottom: 22px; }
+  section.group h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 6px; }
+  label.line { display: flex; gap: 10px; align-items: flex-start; padding: 6px 8px; border-radius: 6px; }
+  label.line:hover { background: var(--card); }
+  label.line .t { min-width: 0; overflow-wrap: anywhere; } label.line small { display: block; color: var(--muted); }
+  .pill { font-size: 11px; padding: 1px 8px; border-radius: 6px; margin-right: 8px; }
+  .pill.new { background: #7bc47f33; color: var(--ok); } .pill.modified { background: #e5b56733; color: var(--warn); } .pill.same { background: var(--card); color: var(--muted); }
+  code { font: 12px ui-monospace, monospace; overflow-wrap: anywhere; }
+  .hookcmd { border-left: 3px solid var(--bad); padding: 4px 10px; margin: 4px 0; background: var(--card); border-radius: 0 6px 6px 0; }
+  .confetti { position: fixed; top: -10px; width: 8px; height: 14px; z-index: 20; pointer-events: none; animation: fall 2.2s ease-in forwards; }
+  @keyframes fall { to { transform: translateY(105vh) rotate(720deg); opacity: .8; } }
+  @media (max-width: 760px) { .layout { grid-template-columns: 1fr; } nav { flex-direction: row; flex-wrap: wrap; border-right: 0; border-bottom: 1px solid var(--line); } nav h2 { display: none; } }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const CATS = [
+  ['instructions', 'Instructions'], ['agents', 'Agents'], ['commands', 'Commandes'],
+  ['skills', 'Skills'], ['synced', 'Skills synchronisés'], ['plugins', 'Plugins'], ['hooks', 'Hooks'],
+]
+const CAT_LABEL = Object.fromEntries(CATS)
+const S = { inv: null, tab: 'cat:skills', q: '', sel: null, view: null, draft: null, confirmDel: false, msg: null, exp: null, apply: null, confirmApply: false }
+
+// ---- helpers (tout passe par textContent : aucun contenu de la config n'est interprété comme du HTML) ----
+const h = (tag, props, ...kids) => {
+  const e = document.createElement(tag)
+  for (const [k, v] of Object.entries(props ?? {})) {
+    if (k === 'class') e.className = v
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v)
+    else if (['checked', 'value', 'disabled'].includes(k)) e[k] = v
+    else if (v !== false && v != null) e.setAttribute(k, v === true ? '' : v)
+  }
+  for (const c of kids.flat(Infinity)) if (c != null && c !== false) e.append(c.nodeType ? c : document.createTextNode(c))
+  return e
+}
+async function api(method, url, body) {
+  const r = await fetch(url, { method, headers: body ? { 'content-type': 'application/json' } : {}, body: body && JSON.stringify(body) })
+  const j = await r.json()
+  if (!r.ok) throw new Error(j.error)
+  return j
+}
+function confetti() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  const colors = ['#d97757', '#7bc47f', '#e5b567', '#6aa7e6', '#e66a6a']
+  for (let i = 0; i < 50; i++) {
+    const c = h('div', { class: 'confetti' })
+    c.style.left = Math.random() * 100 + 'vw'
+    c.style.background = colors[i % colors.length]
+    c.style.animationDelay = Math.random() * 0.5 + 's'
+    document.body.append(c)
+    setTimeout(() => c.remove(), 3000)
+  }
+}
+const items = cat => S.inv.items.filter(i => i.category === cat)
+const blockedReason = i => i.blocked ?? (i.secrets.length ? `secret détecté (${i.secrets[0].rule}, ${i.secrets[0].file}:${i.secrets[0].line})` : null)
+
+async function load() {
+  S.inv = await api('GET', '/api/inventory')
+  if (!S.exp) {
+    S.exp = {
+      ids: new Set(S.inv.items.filter(i => i.exportable && !blockedReason(i) && i.category !== 'hooks').map(i => i.id)),
+      keys: new Set(S.inv.settingsKeys.filter(k => k.default && !k.secrets.length).map(k => k.key)),
+    }
+  }
+  render()
+}
+const run = async (fn, okText) => {
+  try { const r = await fn(); S.msg = okText ? { ok: true, text: okText(r) } : null; return r }
+  catch (e) { S.msg = { ok: false, text: e.message } }
+  finally { await load() }
+}
+
+// ---- actions ----
+async function openItem(it) {
+  S.sel = it; S.view = null; S.draft = null; S.confirmDel = false
+  render()
+  S.view = it.hasFile ? await api('GET', '/api/file?id=' + encodeURIComponent(it.id)).catch(e => ({ content: e.message, readonly: true })) : { content: it.preview ?? '', readonly: true }
+  render()
+}
+const closeItem = () => { S.sel = null; S.view = null; S.draft = null; S.confirmDel = false; render() }
+const saveItem = () => run(() => api('PUT', '/api/file', { id: S.sel.id, content: S.draft }).then(r => { S.draft = null; return r }), r => `Enregistré (ancienne version dans ${r.backup})`)
+  .then(() => S.sel && openItem(S.inv.items.find(i => i.id === S.sel.id) ?? S.sel))
+const deleteItem = async () => {
+  const id = S.sel.id
+  const r = await run(() => api('DELETE', '/api/item?id=' + encodeURIComponent(id)), r => `Déplacé vers ${r.backup}`)
+  if (r) closeItem()
+}
+const togglePlugin = it => run(() => api('POST', '/api/plugins/toggle', { name: it.name }), r => `${r.name} : ${r.enabled ? 'activé' : 'désactivé'}. Prise en compte au prochain démarrage de Claude Code.`)
+  .then(() => { S.sel = S.inv.items.find(i => i.id === it.id); render() })
+const doExport = async () => {
+  const r = await run(() => api('POST', '/api/export', { ids: [...S.exp.ids], settingsKeys: [...S.exp.keys] }), r => `Exporté : ${r.items} éléments, ${r.files} fichiers dans ${r.dir}. Il ne reste qu'à commiter.`)
+  if (r) confetti()
+}
+async function loadApply() {
+  S.apply = null; S.confirmApply = false; render()
+  S.apply = await api('GET', '/api/apply/preview').catch(e => ({ error: e.message }))
+  render()
+}
+const doApply = async () => {
+  const r = await run(() => api('POST', '/api/apply'), r => `Appliqué : ${r.written} fichiers, ${r.settingsChanges} changements de réglages.${r.backup ? ` Sauvegarde : ${r.backup}` : ''}`)
+  if (r) { confetti(); loadApply() }
+}
+
+// ---- vues ----
+function card(it) {
+  const badges = [
+    it.isLink && h('span', { class: 'badge info', title: it.linkTarget }, 'lien'),
+    it.readonly && it.category !== 'plugins' && h('span', { class: 'badge' }, 'lecture seule'),
+    it.category === 'plugins' && h('span', { class: 'badge ' + (it.enabled ? 'ok' : 'warn') }, it.enabled ? 'activé' : 'désactivé'),
+    blockedReason(it) && h('span', { class: 'badge bad', title: blockedReason(it) }, '⚠ secret'),
+  ]
+  return h('div', { class: 'card' + (S.sel?.id === it.id ? ' on' : ''), onclick: () => openItem(it) },
+    h('h3', {}, it.name), h('p', {}, it.desc || '—'), h('div', { class: 'badges' }, badges))
+}
+function grid() {
+  const cat = S.tab.slice(4)
+  const q = S.q.trim().toLowerCase()
+  const list = items(cat).filter(i => !q || `${i.name} ${i.desc}`.toLowerCase().includes(q))
+  return list.length ? h('div', { class: 'grid' }, list.map(card)) : h('div', { class: 'empty' }, q ? 'Aucun résultat.' : 'Rien ici.')
+}
+function drawer() {
+  const it = S.sel
+  const editing = S.draft !== null
+  const content = S.view?.content
+  const actions = h('div', { class: 'row' },
+    it.category === 'plugins' && h('button', { class: 'primary', onclick: () => togglePlugin(it) }, it.enabled ? 'Désactiver' : 'Activer'),
+    it.editable && !editing && h('button', { class: 'primary', disabled: content == null, onclick: () => { S.draft = content; render() } }, 'Éditer'),
+    editing && h('button', { class: 'primary', onclick: saveItem }, 'Enregistrer'),
+    editing && h('button', { onclick: () => { S.draft = null; render() } }, 'Annuler'),
+    h('span', { class: 'grow' }),
+    it.deletable && !S.confirmDel && h('button', { class: 'danger', onclick: () => { S.confirmDel = true; render() } }, 'Supprimer'),
+    S.confirmDel && [h('span', {}, 'Déplacer dans backups/ ?'), h('button', { class: 'danger', onclick: deleteItem }, 'Confirmer'), h('button', { onclick: () => { S.confirmDel = false; render() } }, 'Non')],
+    h('button', { onclick: closeItem }, 'Fermer'))
+  const body = editing
+    ? h('textarea', { value: S.draft, spellcheck: 'false', oninput: e => { S.draft = e.target.value } })
+    : h('pre', {}, content ?? 'Chargement…')
+  return h('aside', {}, h('h2', {}, it.name),
+    h('div', { class: 'path' }, it.display + (it.linkTarget ? ` → ${it.linkTarget}` : '')),
+    it.isLink && !it.readonly && h('div', { class: 'badge info' }, 'Lien symbolique : modifier édite la cible, supprimer ne retire que le lien.'),
+    actions, body)
+}
+function exportView() {
+  const groups = CATS.filter(([c]) => c !== 'synced').map(([cat, label]) => {
+    const list = items(cat)
+    if (!list.length) return null
+    const free = list.filter(i => !blockedReason(i))
+    const all = free.length > 0 && free.every(i => S.exp.ids.has(i.id))
+    return h('section', { class: 'group' },
+      h('h3', {}, label, ' ', h('button', { onclick: () => { free.forEach(i => all ? S.exp.ids.delete(i.id) : S.exp.ids.add(i.id)); render() } }, all ? 'Tout décocher' : 'Tout cocher')),
+      list.map(i => {
+        const why = blockedReason(i)
+        return h('label', { class: 'line' },
+          h('input', { type: 'checkbox', checked: S.exp.ids.has(i.id), disabled: !!why, onchange: e => { e.target.checked ? S.exp.ids.add(i.id) : S.exp.ids.delete(i.id); render() } }),
+          h('span', { class: 't' }, i.name, h('small', {}, why ? '⚠ Bloqué : ' + why : (i.desc || i.display))))
+      }))
+  })
+  const keys = h('section', { class: 'group' }, h('h3', {}, 'Réglages (settings.json)'),
+    S.inv.settingsKeys.map(k => h('label', { class: 'line' },
+      h('input', { type: 'checkbox', checked: S.exp.keys.has(k.key), disabled: k.secrets.length > 0, onchange: e => { e.target.checked ? S.exp.keys.add(k.key) : S.exp.keys.delete(k.key) } }),
+      h('span', { class: 't' }, k.key, h('small', {}, k.secrets.length ? '⚠ Bloqué : secret détecté' : k.preview)))))
+  return [
+    h('p', {}, 'Choisis ce qui part dans ', h('code', {}, 'config/'), '. Ton dossier personnel devient ', h('code', {}, '{{HOME}}'), ' dans les fichiers exportés, et tout ce qui ressemble à un secret est bloqué. Les hooks sont décochés par défaut : ils exécutent des commandes propres à ta machine.'),
+    h('div', { class: 'row', style: 'margin-bottom:18px' }, h('button', { class: 'primary', onclick: doExport, disabled: !S.exp.ids.size && !S.exp.keys.size }, `Exporter (${S.exp.ids.size} éléments, ${S.exp.keys.size} réglages)`)),
+    groups, keys]
+}
+function applyView() {
+  const a = S.apply
+  if (!a) return h('div', { class: 'empty' }, 'Chargement…')
+  if (a.error) return h('div', { class: 'msg bad' }, a.error)
+  if (!a.exported) return h('div', { class: 'empty' }, 'Aucun export dans config/. Lance un export, ou fais un git pull.')
+  const hooks = a.changes.filter(c => c.kind === 'hook')
+  return [
+    h('p', {}, `Contenu de config/ (exporté le ${new Date(a.exported).toLocaleString('fr-FR')}) comparé à ton ~/.claude. L'application ajoute et met à jour, elle ne supprime rien, et sauvegarde ce qu'elle remplace.`),
+    hooks.length > 0 && h('div', { class: 'msg bad' }, `⚠ ${hooks.length} hook(s) vont être ajoutés : ils exécuteront ces commandes sur cette machine. Relis-les avant d'appliquer, surtout si config/ vient d'un autre dev.`),
+    a.files.length > 0 && h('section', { class: 'group' }, h('h3', {}, 'Fichiers'),
+      a.files.map(f => h('div', {}, h('span', { class: 'pill ' + f.status }, { new: 'nouveau', modified: 'modifié', same: 'identique' }[f.status]), h('code', {}, f.rel)))),
+    a.changes.length > 0 && h('section', { class: 'group' }, h('h3', {}, 'Réglages'),
+      a.changes.map(c => h('div', { class: c.kind === 'hook' ? 'hookcmd' : '' }, h('b', {}, c.label), ' ', h('code', {}, c.detail)))),
+    a.kept.length > 0 && h('section', { class: 'group' }, h('h3', {}, 'Conservés tels quels'), a.kept.map(k => h('div', {}, h('code', {}, k)))),
+    a.pending === 0
+      ? h('div', { class: 'msg ok' }, 'Ton environnement est déjà à jour.')
+      : h('div', { class: 'row' },
+          !S.confirmApply && h('button', { class: 'primary', onclick: () => { S.confirmApply = true; render() } }, `Appliquer (${a.pending} changement${a.pending > 1 ? 's' : ''})`),
+          S.confirmApply && [h('button', { class: 'primary', onclick: doApply }, 'Confirmer l\'application'), h('button', { onclick: () => { S.confirmApply = false; render() } }, 'Annuler')])]
+}
+
+function render() {
+  const app = document.getElementById('app')
+  if (!S.inv) return app.replaceChildren(h('div', { class: 'empty' }, 'Chargement…'))
+  const count = c => items(c).length
+  const stats = [['skills', 'skills', count('skills') + count('synced')], ['agents', 'agents', count('agents')], ['plugins', 'plugins', count('plugins')], ['hooks', 'hooks', items('hooks').filter(i => i.virtual).length], ['commands', 'commandes', count('commands')]]
+  const tab = (id, label, n) => h('button', { class: S.tab === id ? 'on' : '', onclick: () => { S.tab = id; S.sel = null; S.msg = null; S.q = ''; id === 'apply' ? loadApply() : render() } }, h('span', {}, label), n != null && h('span', { class: 'n' }, n))
+  const t = S.tab
+  const search = h('input', { type: 'search', placeholder: 'Rechercher…', value: S.q, oninput: e => { S.q = e.target.value; document.getElementById('grid').replaceChildren(grid()) } })
+  const main = t.startsWith('cat:')
+    ? [h('div', { class: 'row', style: 'margin-bottom:14px' }, h('h2', { style: 'margin:0' }, CAT_LABEL[t.slice(4)]), h('span', { class: 'grow' }), search), h('div', { id: 'grid' }, grid())]
+    : [h('h2', { style: 'margin-top:0' }, t === 'export' ? 'Exporter ma config' : 'Mettre à jour mon environnement'), t === 'export' ? exportView() : applyView()]
+  app.replaceChildren(
+    h('header', {}, h('h1', {}, 'Claude Config Board', h('small', {}, S.inv.claudeDir)),
+      h('div', { class: 'stats' }, stats.map(([, l, n]) => h('span', { class: 'stat' }, h('b', {}, n), l)))),
+    h('div', { class: 'layout' },
+      h('nav', {}, h('h2', {}, 'Explorer'), CATS.map(([c, l]) => tab('cat:' + c, l, count(c))), h('h2', {}, 'Synchroniser'), tab('export', 'Exporter'), tab('apply', 'Appliquer')),
+      h('main', {}, S.msg && h('div', { class: 'msg ' + (S.msg.ok ? 'ok' : 'bad') }, S.msg.text), main)),
+    S.sel && drawer())
+}
+
+load().catch(e => document.getElementById('app').replaceChildren(h('div', { class: 'msg bad' }, e.message)))
+</script>
+</body>
+</html>
