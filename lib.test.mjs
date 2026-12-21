@@ -9,7 +9,15 @@ const base = realpathSync(mkdtempSync(join(tmpdir(), 'board-')))
 const claudeDir = join(base, '.claude')
 const agentsDir = join(base, '.agents', 'skills')
 const outside = join(base, 'outside')
-for (const d of [claudeDir, join(claudeDir, 'agents'), join(claudeDir, 'skills'), join(claudeDir, 'projects'), join(claudeDir, 'plugins'), agentsDir, outside]) {
+for (const d of [
+  claudeDir,
+  join(claudeDir, 'agents'),
+  join(claudeDir, 'skills'),
+  join(claudeDir, 'projects'),
+  join(claudeDir, 'plugins'),
+  agentsDir,
+  outside,
+]) {
   mkdirSync(d, { recursive: true })
 }
 writeFileSync(join(claudeDir, 'agents', 'a.md'), 'x')
@@ -73,7 +81,10 @@ test('scanSecrets ne signale pas du texte ni des chemins ordinaires', () => {
 })
 
 test('scanSecrets donne le numéro de ligne', () => {
-  assert.deepEqual(scanSecrets('ok\nPASSWORD=supersecret123456').map(f => f.line), [2])
+  assert.deepEqual(
+    scanSecrets('ok\nPASSWORD=supersecret123456').map(f => f.line),
+    [2],
+  )
 })
 
 test('toPortable / fromPortable : aller-retour avec un autre home', () => {

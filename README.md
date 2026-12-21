@@ -4,14 +4,16 @@ Dashboard local de la config Claude Code (`~/.claude`) : voir, éditer, supprime
 
 ```
 node server.mjs        # http://localhost:4747  (PORT=… pour changer)
-node --test            # tests de lib.mjs
+node --test            # tests de lib.mjs et du serveur
+npx prettier --write . # formatage (config dans .prettierrc.json)
 ```
 
 ## Utilisation
+
 - **Explorer** : instructions, agents, commandes, skills, plugins, hooks. Éditer et supprimer sont possibles ; chaque modification ou suppression est d'abord sauvegardée dans `~/.claude/backups/board-<date>/` (rien n'est effacé pour de bon).
 - **Exporter** : coche ce qui part dans `config/`, puis commite et pousse.
   Les secrets (tokens, clés…) sont détectés et bloqués ; ton dossier personnel devient `{{HOME}}`. Les hooks sont décochés par défaut.
-- **Appliquer** (autre machine) : `git pull`, `node server.mjs`, onglet *Appliquer*. Un aperçu liste ce qui change ; l'application ajoute et met à jour, ne supprime rien, et sauvegarde ce qu'elle remplace.
+- **Appliquer** (autre machine) : `git pull`, `node server.mjs`, onglet _Appliquer_. Un aperçu liste ce qui change ; l'application ajoute et met à jour, ne supprime rien, et sauvegarde ce qu'elle remplace.
   Les plugins sont déclarés dans `settings.json` et s'installent au prochain lancement de Claude Code.
 
 - **Diagnostic** : liste ce qui est cassé ou incomplet (lien symbolique cassé, hook vers un script absent ou non exécutable, skill sans `SKILL.md` ou sans description, plugin activé mais non installé, `settings.json` illisible). Les cartes concernées portent un badge « à vérifier ». Les chemins des hooks sont repérés par une heuristique simple : un chemin avec espaces peut donner un faux positif.
@@ -20,7 +22,10 @@ node --test            # tests de lib.mjs
 - **Radio** : en bas de la barre latérale, un tourne-disque lofi (4 stations aux gammes japonaises, volume mémorisé). La musique est générée en direct par le navigateur, sans fichier audio, et ne démarre qu'au clic sur ▶.
 
 ## À savoir
+
 - Relis toujours les hooks de l'aperçu avant d'appliquer un `config/` qui ne vient pas de toi : ce sont des commandes exécutées sur ta machine.
 - Le serveur n'écoute que sur `127.0.0.1` et refuse les requêtes dont l'hôte ou l'origine ne sont pas `localhost`.
+- Un `config/` importé ne peut pas contenir `config/files/settings.json` (refusé : il contournerait la fusion). Les réglages qui lancent une commande (`statusLine`, `apiKeyHelper`…) reçoivent la même alerte que les hooks.
+- La page refuse d'être encadrée par un autre site (`X-Frame-Options`, `frame-ancestors 'none'`).
 - `CLAUDE_DIR=/un/dossier node server.mjs` vise un autre dossier que `~/.claude` (pour essayer sans risque).
 - Jamais lus ni exportés : historique, mémoire des projets, sessions, caches, sauvegardes.
