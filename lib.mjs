@@ -64,6 +64,14 @@ export function scanSecrets(text) {
   return out
 }
 
+/** Chemins absolus cités dans une commande de hook (~/…, $HOME/…, /…). Ignore ce qui contient une autre variable ($CLAUDE_PROJECT_DIR…). */
+// ponytail: découpage sur les espaces, pas un vrai parseur shell (un chemin avec espaces ou un /regex/ donnent des faux positifs) ; parseur si ça gêne
+export function hookPaths(cmd, home) {
+  return cmd.split(/\s+/)
+    .map(t => t.replace(/^["']+|["';&|)]+$/g, '').replace(/^(~|\$HOME|\$\{HOME\})(?=\/)/, home))
+    .filter(t => t.startsWith('/') && !t.includes('$'))
+}
+
 export const HOME_TOKEN = '{{HOME}}'
 export const toPortable = (text, home) => text.split(home).join(HOME_TOKEN)
 export const fromPortable = (text, home) => text.split(HOME_TOKEN).join(home)

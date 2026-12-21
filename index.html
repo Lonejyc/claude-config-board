@@ -48,18 +48,45 @@
   .seal { flex: none; display: grid; place-items: center; width: 40px; height: 40px; background: var(--accent); color: var(--cream); border-radius: var(--r-tag); font: 800 22px/1 var(--mincho); transform: rotate(-4deg); }
   .brand h1 { margin: 0; font-size: 15px; font-weight: 800; line-height: 1.15; }
   .brand code { color: #fbf5e699; font-size: 11px; }
-  nav h2 { font-size: 12.5px; font-weight: 600; color: #fbf5e699; margin: 20px 10px 4px; }
+  nav h2 { font-size: 12.5px; font-weight: 600; color: #fbf5e699; margin: 14px 10px 2px; }
   nav button, nav button:hover:not(:disabled), nav button:active:not(:disabled) { transform: none; box-shadow: none; }
-  nav button { display: grid; grid-template-columns: 2.7em 1fr auto; align-items: center; gap: 6px; width: 100%; text-align: left; color: var(--cream); background: none; border: 0; padding: 7px 10px; font-weight: 500; }
+  nav button { display: grid; grid-template-columns: 2.7em 1fr auto; align-items: center; gap: 6px; width: 100%; text-align: left; color: var(--cream); background: none; border: 0; padding: 5px 10px; font-weight: 500; }
   nav button:hover:not(:disabled) { background: #fbf5e61f; }
   nav button.on, nav button.on:hover:not(:disabled) { background: var(--accent); font-weight: 700; }
   nav .jp { font: 700 13px var(--mincho); opacity: .75; }
   nav .n { opacity: .7; font-variant-numeric: tabular-nums; }
 
-  .scene { position: relative; flex: none; height: 168px; margin: auto -14px 0; overflow: hidden; pointer-events: none; }
-  .scene::before { content: ""; position: absolute; inset: 0 -40px 0 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='20' viewBox='0 0 40 20'%3E%3Cg fill='%231f2548' stroke='%23f1e7d2' stroke-opacity='.28' stroke-width='1'%3E%3Ccircle cx='0' cy='0' r='20'/%3E%3Ccircle cx='0' cy='0' r='15'/%3E%3Ccircle cx='0' cy='0' r='10'/%3E%3Ccircle cx='0' cy='0' r='5'/%3E%3Ccircle cx='40' cy='0' r='20'/%3E%3Ccircle cx='40' cy='0' r='15'/%3E%3Ccircle cx='40' cy='0' r='10'/%3E%3Ccircle cx='40' cy='0' r='5'/%3E%3Ccircle cx='20' cy='10' r='20'/%3E%3Ccircle cx='20' cy='10' r='15'/%3E%3Ccircle cx='20' cy='10' r='10'/%3E%3Ccircle cx='20' cy='10' r='5'/%3E%3Ccircle cx='0' cy='20' r='20'/%3E%3Ccircle cx='0' cy='20' r='15'/%3E%3Ccircle cx='0' cy='20' r='10'/%3E%3Ccircle cx='0' cy='20' r='5'/%3E%3Ccircle cx='40' cy='20' r='20'/%3E%3Ccircle cx='40' cy='20' r='15'/%3E%3Ccircle cx='40' cy='20' r='10'/%3E%3Ccircle cx='40' cy='20' r='5'/%3E%3C/g%3E%3C/svg%3E") 0 100% / 40px 20px repeat; mask-image: linear-gradient(to top, #000 50%, transparent); animation: drift 9s linear infinite; }
-  .scene::after { content: ""; position: absolute; left: 50%; bottom: 14px; width: 150px; height: 116px; transform: translateX(-50%); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 124'%3E%3Cg fill='none' stroke='%23f1e7d2' stroke-opacity='.5' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M52 52c-7-7 7-13 0-21'/%3E%3Cpath d='M66 54c-7-7 7-13 0-21'/%3E%3Cpath d='M38 54c-7-7 7-13 0-21'/%3E%3C/g%3E%3Cpath d='M26 76C26 114 52 120 80 120S134 114 134 76Z' fill='%23e0452a'/%3E%3Cpath d='M29 90C52 101 108 101 131 90' fill='none' stroke='%23f1e7d2' stroke-width='3'/%3E%3Cellipse cx='80' cy='76' rx='54' ry='14' fill='%23f1e7d2'/%3E%3Cellipse cx='80' cy='77' rx='47' ry='10.5' fill='%23ec8d68'/%3E%3Cellipse cx='60' cy='76' rx='12' ry='6.5' fill='%23f1e7d2'/%3E%3Ccircle cx='60' cy='76' r='3.4' fill='%23e0452a'/%3E%3Cellipse cx='100' cy='79' rx='12' ry='6.5' fill='%23f1e7d2'/%3E%3Ccircle cx='100' cy='79' r='3.4' fill='%23e0452a'/%3E%3Ccircle cx='80' cy='81' r='6' fill='%23f1e7d2'/%3E%3Cpath d='M76.5 81a3.5 3.5 0 1 1 3.5 3.5' fill='none' stroke='%23e0452a' stroke-width='1.4'/%3E%3Crect x='112' y='66' width='9' height='15' fill='%231f2548' stroke='%23f1e7d2' stroke-width='1' transform='rotate(-14 116 73)'/%3E%3Cg fill='none' stroke='%23f1e7d2' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M84 46c-5 5 5 9 0 14s5 9 0 14'/%3E%3Cpath d='M90 47c-5 5 5 9 0 14s5 9 0 13'/%3E%3Cpath d='M96 48c-5 5 5 9 0 14s5 9 0 12'/%3E%3C/g%3E%3Cg stroke='%23f1e7d2' stroke-width='3.4' stroke-linecap='round'%3E%3Cpath d='M132 4L86 46'/%3E%3Cpath d='M142 10L97 49'/%3E%3C/g%3E%3Cg stroke='%23e0452a' stroke-width='3.4' stroke-linecap='round'%3E%3Cpath d='M129.5 6.3L122 13'/%3E%3Cpath d='M139.5 12.2L132 18.8'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat; }
+  .scene { position: relative; flex: none; height: 168px; margin: auto -14px 0; clip-path: inset(-50px 0 0); pointer-events: none; }
+  .scene::before { content: ""; position: absolute; inset: -50px -40px 0 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='20' viewBox='0 0 40 20'%3E%3Cg fill='%231f2548' stroke='%23f1e7d2' stroke-opacity='.28' stroke-width='1'%3E%3Ccircle cx='0' cy='0' r='20'/%3E%3Ccircle cx='0' cy='0' r='15'/%3E%3Ccircle cx='0' cy='0' r='10'/%3E%3Ccircle cx='0' cy='0' r='5'/%3E%3Ccircle cx='40' cy='0' r='20'/%3E%3Ccircle cx='40' cy='0' r='15'/%3E%3Ccircle cx='40' cy='0' r='10'/%3E%3Ccircle cx='40' cy='0' r='5'/%3E%3Ccircle cx='20' cy='10' r='20'/%3E%3Ccircle cx='20' cy='10' r='15'/%3E%3Ccircle cx='20' cy='10' r='10'/%3E%3Ccircle cx='20' cy='10' r='5'/%3E%3Ccircle cx='0' cy='20' r='20'/%3E%3Ccircle cx='0' cy='20' r='15'/%3E%3Ccircle cx='0' cy='20' r='10'/%3E%3Ccircle cx='0' cy='20' r='5'/%3E%3Ccircle cx='40' cy='20' r='20'/%3E%3Ccircle cx='40' cy='20' r='15'/%3E%3Ccircle cx='40' cy='20' r='10'/%3E%3Ccircle cx='40' cy='20' r='5'/%3E%3C/g%3E%3C/svg%3E") 0 100% / 40px 20px repeat; mask-image: linear-gradient(to top, #000 50%, transparent); animation: drift 9s linear infinite; }
   @keyframes drift { to { transform: translateX(-40px); } }
+
+  /* Radio : posée en fixe par-dessus .scene (qui réserve la place), hors de #app pour que le vinyle ne redémarre pas à chaque render(). */
+  .radio { position: fixed; left: 28px; bottom: 28px; z-index: 3; width: 244px; height: 168px; color: var(--cream); }
+  .radio :focus-visible { outline-color: var(--cream); }
+  .disc { position: absolute; left: 12px; top: 8px; width: 100px; height: 100px; border-radius: 50%; box-shadow: 0 0 0 1.5px #fbf5e640; animation: spin 1.8s linear infinite paused;
+    background: conic-gradient(from 30deg, #0000 0 18%, #fbf5e62e 24%, #0000 30% 68%, #fbf5e622 74%, #0000 80%), repeating-radial-gradient(#0b0e22 0 2px, #181d3e 2px 3px); }
+  .disc::before { content: attr(data-k); position: absolute; inset: 32px; display: grid; place-items: center; border-radius: 50%; background: var(--frame); font: 800 15px/1 var(--mincho); }
+  .radio.on .disc { animation-play-state: running; }
+  @keyframes spin { to { transform: rotate(1turn); } }
+  .arm-wrap { position: absolute; inset: 0; pointer-events: none; }
+  .arm { transform-origin: 176px 20px; transform: rotate(-22deg); transition: transform .9s var(--ease); }
+  .radio.on .arm { transform: none; }
+  .stn { position: absolute; left: 12px; right: 12px; top: 114px; display: flex; align-items: baseline; gap: 8px; font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+  .stn .jp { font: 700 13px var(--mincho); }
+  .stn .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .stn .fm { margin-left: auto; font: 11px var(--mono); opacity: .7; }
+  .ctl { position: absolute; left: 12px; right: 12px; top: 136px; display: flex; align-items: center; gap: 6px; }
+  .radio button, .radio button:hover:not(:disabled), .radio button:active:not(:disabled) { transform: none; box-shadow: none; }
+  .radio button { flex: none; display: grid; place-items: center; width: 28px; height: 26px; padding: 0; color: var(--cream); background: none; border: 1.5px solid #fbf5e666; }
+  .radio button:hover:not(:disabled) { background: #fbf5e61f; }
+  .radio button.play, .radio button.play:hover:not(:disabled) { background: var(--frame); border-color: var(--frame); }
+  .radio button span { display: flex; }
+  .radio svg { display: block; }
+  .radio input[type=range] { -webkit-appearance: none; appearance: none; flex: 1; min-width: 0; height: 26px; margin: 0 0 0 6px; background: none; cursor: pointer; }
+  .radio input[type=range]::-webkit-slider-runnable-track { height: 3px; border-radius: 2px; background: linear-gradient(to right, var(--cream) var(--v), #fbf5e640 var(--v)); }
+  .radio input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 12px; margin-top: -4.5px; border-radius: 50%; background: var(--frame); border: 1.5px solid var(--cream); }
+  .radio input[type=range]::-moz-range-track { height: 3px; border-radius: 2px; background: linear-gradient(to right, var(--cream) var(--v), #fbf5e640 var(--v)); }
+  .radio input[type=range]::-moz-range-thumb { width: 9px; height: 9px; border-radius: 50%; background: var(--frame); border: 1.5px solid var(--cream); }
 
   main { position: relative; min-width: 0; padding: 34px 44px 24px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--ink) 35%, transparent) transparent; }
   main h2 { margin: 0; font-size: clamp(30px, 3.4vw, 44px); font-weight: 800; line-height: 1; text-transform: uppercase; }
@@ -110,6 +137,8 @@
   .pill { margin-right: 8px; padding: 1px 7px; border: 1px solid currentColor; border-radius: var(--r-tag); font-size: 11px; font-weight: 600; }
   .pill.new { color: var(--ok); } .pill.modified { color: var(--warn); } .pill.same { color: var(--muted); }
   code { font: 12px var(--mono); overflow-wrap: anywhere; }
+  .prob { display: flex; gap: 8px; align-items: baseline; margin: 2px 0 10px; overflow-wrap: anywhere; }
+  .prob .badge { flex: none; }
   .hookcmd { margin: 4px 0; padding: 6px 10px; background: color-mix(in srgb, var(--bad) 9%, var(--paper-2)); border: 1px solid color-mix(in srgb, var(--bad) 45%, transparent); border-radius: var(--r-ctl); }
 
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
@@ -120,7 +149,8 @@
     .brand { width: 100%; padding-bottom: 6px; }
     nav h2, .scene { display: none; }
     nav button { width: auto; grid-template-columns: auto auto auto; }
-    main { padding: 24px 16px 32px; overflow: visible; }
+    main { padding: 24px 16px 196px; overflow: visible; }
+    .radio { left: auto; right: 12px; bottom: 12px; background: var(--ink); border-radius: var(--r-card); }
     .kanji-bg { font-size: 96px; }
     aside { border-radius: 0; }
   }
@@ -135,8 +165,8 @@ const CATS = [
 ]
 const CAT_LABEL = Object.fromEntries(CATS)
 // kanji décoratifs : seul le libellé français porte le sens
-const JP = { instructions: '指示', agents: '代理', commands: '命令', skills: '技', synced: '同期', plugins: '拡張', hooks: '鉤', export: '出力', apply: '適用' }
-const S = { inv: null, tab: 'cat:skills', q: '', sel: null, view: null, draft: null, confirmDel: false, msg: null, exp: null, apply: null, confirmApply: false, fresh: true }
+const JP = { instructions: '指示', agents: '代理', commands: '命令', skills: '技', synced: '同期', plugins: '拡張', hooks: '鉤', export: '出力', apply: '適用', health: '診', backups: '控' }
+const S = { inv: null, tab: 'cat:skills', q: '', sel: null, view: null, draft: null, confirmDel: false, msg: null, exp: null, apply: null, confirmApply: false, bk: null, confirmRestore: null, fresh: true }
 
 // ---- helpers (tout passe par textContent : aucun contenu de la config n'est interprété comme du HTML) ----
 const h = (tag, props, ...kids) => {
@@ -202,10 +232,21 @@ const doApply = async () => {
   const r = await run(() => api('POST', '/api/apply'), r => `Appliqué : ${r.written} fichiers, ${r.settingsChanges} changements de réglages.${r.backup ? ` Sauvegarde : ${r.backup}` : ''}`)
   if (r) loadApply()
 }
+async function loadBackups() {
+  S.bk = null; S.confirmRestore = null; render()
+  S.bk = await api('GET', '/api/backups').catch(e => ({ error: e.message }))
+  render()
+}
+const doRestore = async name => {
+  await run(() => api('POST', '/api/backups/restore', { name }), r => `Restauré : ${r.restored} fichier(s).${r.backup ? ` Versions remplacées sauvegardées dans ${r.backup}` : ''}`)
+  loadBackups()
+}
 
 // ---- vues ----
+const pbadge = p => h('span', { class: 'badge ' + p.level }, p.level === 'bad' ? 'erreur' : 'attention')
 function card(it, i = 0) {
   const badges = [
+    it.problems.length > 0 && h('span', { class: 'badge ' + (it.problems.some(p => p.level === 'bad') ? 'bad' : 'warn'), title: it.problems.map(p => p.text).join('\n') }, 'à vérifier'),
     it.isLink && h('span', { class: 'badge', title: it.linkTarget }, 'lien'),
     it.readonly && it.category !== 'plugins' && h('span', { class: 'badge' }, 'lecture seule'),
     it.category === 'plugins' && h('span', { class: 'badge ' + (it.enabled ? 'ok' : 'warn') }, it.enabled ? 'activé' : 'désactivé'),
@@ -240,8 +281,49 @@ function drawer() {
   return h('aside', {}, h('h2', {}, it.name),
     h('div', { class: 'path' }, it.display + (it.linkTarget ? ` → ${it.linkTarget}` : '')),
     it.isLink && !it.readonly && h('div', { class: 'badge' }, 'Lien symbolique : modifier édite la cible, supprimer ne retire que le lien.'),
+    it.problems.map(p => h('div', { class: 'prob' }, pbadge(p), p.text)),
     actions, body)
 }
+function healthView() {
+  const bad = CATS.map(([cat, label]) => [label, items(cat).filter(i => i.problems.length)]).filter(([, list]) => list.length)
+  if (!S.inv.issues.length && !bad.length) return h('div', { class: 'empty' }, h('div', { class: 'jp-big', 'aria-hidden': 'true' }, '無'), 'Rien à signaler.')
+  return [
+    h('p', {}, 'Ce qui est cassé ou incomplet dans ta config. Clique sur un élément pour l\'ouvrir.'),
+    S.inv.issues.length > 0 && h('section', { class: 'group' }, h('h3', {}, 'Général'),
+      S.inv.issues.map(i => h('div', { class: 'prob' }, pbadge(i), h('code', {}, i.where), i.text))),
+    bad.map(([label, list]) => h('section', { class: 'group' }, h('h3', {}, label),
+      list.map(i => h('div', {}, h('button', { class: 'link', onclick: () => openItem(i) }, i.name), i.virtual && i.category === 'hooks' && [' ', h('code', {}, i.desc)], i.problems.map(p => h('div', { class: 'prob' }, pbadge(p), p.text)))))),
+  ]
+}
+function backupsView() {
+  const b = S.bk
+  if (!b) return h('div', { class: 'empty' }, 'Chargement…')
+  if (b.error) return h('div', { class: 'msg bad' }, b.error)
+  if (!b.length) return h('div', { class: 'empty' }, h('div', { class: 'jp-big', 'aria-hidden': 'true' }, '無'), 'Aucune sauvegarde pour l\'instant.')
+  const PILL = { absent: ['new', 'absent'], modified: ['modified', 'modifié'] }
+  return [
+    h('p', {}, 'Chaque modification, suppression ou application crée un dossier dans ', h('code', {}, '~/.claude/backups/'), '. Restaurer recrée les fichiers absents et remplace ceux qui ont changé ; ce qui est remplacé est d\'abord sauvegardé à son tour.'),
+    b.map(d => {
+      // un skill = un seul élément (skills/<nom>), pas ses dizaines de fichiers
+      const unit = rel => { const p = rel.split('/'); return p[0] === 'skills' && p.length > 2 ? p.slice(0, 2).join('/') : rel }
+      const groups = Object.entries(d.files.reduce((m, f) => { (m[unit(f.rel)] ??= []).push(f); return m }, {}))
+        .map(([name, fs]) => ({ name, n: fs.length, todo: fs.filter(f => f.status !== 'same') }))
+      const todo = groups.filter(g => g.todo.length)
+      const overwrite = todo.some(g => g.todo.some(f => f.status === 'modified'))
+      return h('section', { class: 'group' },
+        h('h3', {}, d.date ? new Date(d.date).toLocaleString('fr-FR') : d.name),
+        todo.map(g => { const st = g.todo.some(f => f.status === 'modified') ? 'modified' : 'absent'
+          return h('div', {}, h('span', { class: 'pill ' + PILL[st][0] }, PILL[st][1]), h('code', {}, g.name), g.n > 1 && ` (${g.todo.length < g.n ? `${g.todo.length} sur ${g.n}` : g.n} fichiers)`) }),
+        groups.length > todo.length && h('div', {}, h('span', { class: 'pill same' }, 'identique'), `${groups.length - todo.length} élément(s)`),
+        h('div', { class: 'row', style: 'margin-top: 10px' },
+          S.confirmRestore !== d.name
+            ? h('button', { disabled: !d.pending, onclick: () => { S.confirmRestore = d.name; render() } }, d.pending ? `Restaurer (${todo.length})` : 'Déjà à jour')
+            : [h('button', { class: 'primary', onclick: () => doRestore(d.name) }, 'Confirmer la restauration'), h('button', { onclick: () => { S.confirmRestore = null; render() } }, 'Annuler'),
+                overwrite && h('span', {}, 'Les fichiers modifiés seront remplacés (leur version actuelle est sauvegardée).')]))
+    }),
+  ]
+}
+const VIEWS = { export: ['Exporter ma config', exportView], apply: ['Mettre à jour mon environnement', applyView], health: ['Diagnostic', healthView], backups: ['Sauvegardes', backupsView] }
 function exportView() {
   const groups = CATS.filter(([c]) => c !== 'synced').map(([cat, label]) => {
     const list = items(cat)
@@ -291,16 +373,16 @@ function render() {
   const app = document.getElementById('app')
   if (!S.inv) return app.replaceChildren(h('div', { class: 'empty' }, 'Chargement…'))
   const count = c => items(c).length
-  const tab = (id, label, n) => h('button', { class: S.tab === id ? 'on' : '', 'aria-current': S.tab === id ? 'page' : false, onclick: () => { S.tab = id; S.sel = null; S.msg = null; S.q = ''; S.fresh = true; id === 'apply' ? loadApply() : render() } }, h('span', { class: 'jp', 'aria-hidden': 'true' }, JP[id.replace('cat:', '')]), h('span', {}, label), n != null ? h('span', { class: 'n' }, n) : h('span'))
+  const tab = (id, label, n) => h('button', { class: S.tab === id ? 'on' : '', 'aria-current': S.tab === id ? 'page' : false, onclick: () => { S.tab = id; S.sel = null; S.msg = null; S.q = ''; S.fresh = true; id === 'apply' ? loadApply() : id === 'backups' ? loadBackups() : render() } }, h('span', { class: 'jp', 'aria-hidden': 'true' }, JP[id.replace('cat:', '')]), h('span', {}, label), n != null ? h('span', { class: 'n' }, n) : h('span'))
   const t = S.tab
   const search = h('input', { type: 'search', placeholder: 'Rechercher…', 'aria-label': 'Rechercher', value: S.q, oninput: e => { S.q = e.target.value; document.getElementById('grid').replaceChildren(grid()) } })
   const head = (title, key, ...extra) => h('div', { class: 'row page-head' }, h('h2', {}, title), h('span', { class: 'grow' }), extra, h('span', { class: 'kanji-bg', 'aria-hidden': 'true' }, JP[key]))
   const main = t.startsWith('cat:')
     ? [head(CAT_LABEL[t.slice(4)], t.slice(4), search), h('div', { id: 'grid' }, grid())]
-    : [head(t === 'export' ? 'Exporter ma config' : 'Mettre à jour mon environnement', t), t === 'export' ? exportView() : applyView()]
+    : [head(VIEWS[t][0], t), VIEWS[t][1]()]
   app.replaceChildren(
     h('div', { class: 'layout' },
-      h('nav', {}, h('div', { class: 'brand' }, h('span', { class: 'seal', 'aria-hidden': 'true' }, '設'), h('div', {}, h('h1', {}, 'Claude Config Board'), h('code', {}, S.inv.claudeDir))), h('h2', {}, 'Explorer'), CATS.map(([c, l]) => tab('cat:' + c, l, count(c))), h('h2', {}, 'Synchroniser'), tab('export', 'Exporter'), tab('apply', 'Appliquer'), h('div', { class: 'scene', 'aria-hidden': 'true' })),
+      h('nav', {}, h('div', { class: 'brand' }, h('span', { class: 'seal', 'aria-hidden': 'true' }, '設'), h('div', {}, h('h1', {}, 'Claude Config Board'), h('code', {}, S.inv.claudeDir))), h('h2', {}, 'Explorer'), CATS.map(([c, l]) => tab('cat:' + c, l, count(c))), h('h2', {}, 'Synchroniser'), tab('export', 'Exporter'), tab('apply', 'Appliquer'), h('h2', {}, 'Entretien'), tab('health', 'Diagnostic', S.inv.issues.length + S.inv.items.reduce((n, i) => n + i.problems.length, 0)), tab('backups', 'Sauvegardes'), h('div', { class: 'scene', 'aria-hidden': 'true' })),
       h('main', {}, S.msg && h('div', { class: 'msg ' + (S.msg.ok ? 'ok' : 'bad'), role: S.msg.ok ? 'status' : 'alert' }, S.msg.text), main)),
     ...(S.sel ? [h('div', { class: 'scrim', onclick: () => S.draft === null && closeItem() }), drawer()] : []))
   S.fresh = false
@@ -308,6 +390,146 @@ function render() {
 
 addEventListener('keydown', e => { if (e.key === 'Escape' && S.sel && S.draft === null) closeItem() })
 load().catch(e => document.getElementById('app').replaceChildren(h('div', { class: 'msg bad' }, e.message)))
+</script>
+<script>
+// ---- radio lofi : musique générée en direct (Web Audio), aucun fichier audio ----
+// chords : demi-tons depuis root, du plus grave au plus aigu. kick/snare/hat : 16 pas par mesure, 'x' = coup.
+const STATIONS = [
+  { fm: '78.1', jp: '夜明け', name: 'Aube', root: 57, scale: [0, 2, 3, 7, 8], bpm: 72, swing: .6, p: .4,     // gamme hirajoshi
+    chords: [[0, 3, 7, 14], [-4, 0, 3, 7], [3, 7, 14, 15], [0, 7, 14, 15]],
+    kick: 'x.....x..x......', snare: '....x.......x...', hat: 'x.x.x.x.x.x.x.x.' },
+  { fm: '83.4', jp: '夜雨', name: 'Pluie de nuit', root: 62, scale: [0, 1, 5, 7, 8], bpm: 60, swing: .55, p: .25, rain: true, // gamme in, sans batterie
+    chords: [[0, 5, 7, 12], [1, 5, 8, 12], [-4, 0, 5, 7], [-7, 0, 5, 8]], kick: '', snare: '', hat: '' },
+  { fm: '88.7', jp: '縁側', name: 'Véranda', root: 60, scale: [0, 2, 5, 7, 9], bpm: 84, swing: .62, p: .45,  // gamme yo
+    chords: [[0, 4, 7, 11], [-3, 0, 4, 7], [5, 9, 12, 16], [-5, -1, 2, 4]],
+    kick: 'x.......x.x.....', snare: '....x.......x...', hat: 'x.xxx.x.x.xxx.x.' },
+  { fm: '94.2', jp: '屋台', name: 'Yatai', root: 65, scale: [0, 4, 5, 7, 11], bpm: 78, swing: .58, p: .4,    // gamme ryukyu
+    chords: [[0, 4, 7, 11], [5, 9, 12, 16], [4, 7, 11, 14], [7, 11, 14, 16]],
+    kick: 'x.....x.x.x.....', snare: '....x.......x...', hat: 'x.x.x.x.x.x.x.xx' },
+]
+const hz = m => 440 * 2 ** ((m - 69) / 12)
+const cache = {}
+const fill = (b, f) => { const d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = f(); return b }
+const noise = c => cache.noise ??= fill(c.createBuffer(1, c.sampleRate * 3, c.sampleRate), () => Math.random() * 2 - 1)
+const crackle = c => cache.crackle ??= fill(c.createBuffer(1, c.sampleRate * 5, c.sampleRate), () => Math.random() < .0002 ? (Math.random() * 2 - 1) ** 3 : (Math.random() - .5) * .03)
+
+function pluck(c, out, t, m, vel) {   // corde pincée type koto (Karplus-Strong)
+  const p = Math.round(c.sampleRate / hz(m))
+  const buf = cache[c.sampleRate + ':' + p] ??= (() => {
+    const b = c.createBuffer(1, c.sampleRate * 2.5, c.sampleRate), d = b.getChannelData(0)
+    for (let i = 0; i <= p; i++) d[i] = Math.random() * 2 - 1
+    for (let i = p + 1; i < d.length; i++) d[i] = .997 * (d[i - p] + d[i - p - 1]) / 2
+    return b
+  })()
+  const s = c.createBufferSource(), g = c.createGain()
+  s.buffer = buf; s.playbackRate.value = hz(m) * p / c.sampleRate; g.gain.value = vel
+  s.connect(g).connect(out); s.start(t); s.stop(t + 2.5)
+}
+function tone(c, out, t, m, type, vol, att, dur) {
+  const o = c.createOscillator(), g = c.createGain()
+  o.type = type; o.frequency.value = hz(m); o.detune.value = Math.random() * 12 - 6
+  g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(vol, t + att); g.gain.exponentialRampToValueAtTime(.0001, t + dur)
+  o.connect(g).connect(out); o.start(t); o.stop(t + dur)
+}
+function kick(c, out, t, vol) {
+  const o = c.createOscillator(), g = c.createGain()
+  o.frequency.setValueAtTime(130, t); o.frequency.exponentialRampToValueAtTime(42, t + .14)
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + .4)
+  o.connect(g).connect(out); o.start(t); o.stop(t + .4)
+}
+function hit(c, out, t, type, f, vol, dur) {   // caisse claire et charleston : bruit filtré
+  const s = c.createBufferSource(), fl = c.createBiquadFilter(), g = c.createGain()
+  s.buffer = noise(c); fl.type = type; fl.frequency.value = f
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur)
+  s.connect(fl).connect(g).connect(out); s.start(t, Math.random() * 2); s.stop(t + dur)
+}
+const newState = st => ({ k: 4, mel: [...st.scale, ...st.scale.map(s => s + 12)].map(s => st.root + s + (st.root < 63 ? 12 : 0)) })
+function step(c, out, st, state, n, t, dur) {   // n = numéro du 16e de note
+  const i = n % 16, ch = st.chords[(n >> 4) % st.chords.length]
+  const at = t + (i % 2 ? (st.swing - .5) * 2 * dur : 0)
+  if (i === 0) ch.forEach((m, k) => tone(c, out, t + k * .03, st.root + m, 'triangle', .09, .25, dur * 15))
+  if (i === 0 || i === 10) tone(c, out, at, st.root + ch[0] - 12, 'triangle', i ? .22 : .3, .02, dur * 5)
+  if (st.kick[i] === 'x') kick(c, out, at, .8)
+  if (st.snare[i] === 'x') hit(c, out, at, 'bandpass', 1900, .3, .2)
+  if (st.hat[i] === 'x') hit(c, out, at, 'highpass', 7500, .05 + Math.random() * .04, .05)
+  if (i % 2 === 0 && Math.random() < st.p) {
+    state.k = Math.max(0, Math.min(state.mel.length - 1, state.k + [-2, -1, -1, 0, 1, 1, 2][Math.random() * 7 | 0]))
+    pluck(c, out, at, state.mel[state.k], .25 + Math.random() * .2)
+  }
+}
+function bed(c, out, st) {   // craquements de vinyle en continu, plus la pluie si la station en a
+  const layers = [[crackle(c), 'highpass', 1500, .5], ...(st.rain ? [[noise(c), 'lowpass', 1500, .12]] : [])].map(([buf, type, f, vol]) => {
+    const s = c.createBufferSource(), fl = c.createBiquadFilter(), g = c.createGain()
+    s.buffer = buf; s.loop = true; fl.type = type; fl.frequency.value = f; g.gain.value = vol
+    s.connect(fl).connect(g).connect(out); s.start(0, Math.random() * 2)
+    return [s, g]
+  })
+  return () => layers.forEach(([s, g]) => { g.gain.setTargetAtTime(0, c.currentTime, .08); s.stop(c.currentTime + .5) })
+}
+function tune(c, out) {   // le « chhhh » entre deux stations
+  const t = c.currentTime, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain()
+  s.buffer = noise(c); f.type = 'bandpass'; f.Q.value = 2
+  f.frequency.setValueAtTime(500, t); f.frequency.exponentialRampToValueAtTime(3500, t + .45)
+  g.gain.setValueAtTime(.18, t); g.gain.exponentialRampToValueAtTime(.001, t + .5)
+  s.connect(f).connect(g).connect(out); s.start(t, Math.random() * 2); s.stop(t + .5)
+}
+
+const R = { ctx: null, on: false, i: 0, vol: 55 }
+try { const s = JSON.parse(localStorage.radio); if (STATIONS[s.i]) R.i = s.i; if (s.vol >= 0 && s.vol <= 100) R.vol = s.vol } catch {}
+const save = () => { localStorage.radio = JSON.stringify({ i: R.i, vol: R.vol }) }
+const level = () => (R.vol / 100) ** 2
+
+function radioStart() {
+  const st = STATIONS[R.i]
+  if (!R.ctx) {
+    const c = R.ctx = new AudioContext(), comp = c.createDynamicsCompressor()
+    R.lp = c.createBiquadFilter(); R.lp.type = 'lowpass'; R.lp.frequency.value = 3200   // le côté « cassette »
+    R.master = c.createGain(); R.master.gain.value = level()
+    R.lp.connect(comp); comp.connect(R.master); R.master.connect(c.destination)
+  }
+  const c = R.ctx, bus = R.bus = c.createGain(), dur = 60 / st.bpm / 4, state = newState(st)
+  c.resume()
+  bus.gain.setValueAtTime(0, c.currentTime); bus.gain.linearRampToValueAtTime(1, c.currentTime + .6); bus.connect(R.lp)
+  R.stopBed = bed(c, R.master, st); tune(c, R.master)
+  let n = 0, next = c.currentTime + .1
+  // ponytail: interval JS + 1 s d'avance ; un onglet très ralenti par le navigateur finirait par couper, un AudioWorklet règle ça
+  R.timer = setInterval(() => { while (next < c.currentTime + 1) { step(c, bus, st, state, n++, next, dur); next += dur } }, 200)
+}
+function radioStop() {
+  const bus = R.bus
+  clearInterval(R.timer); R.stopBed()
+  bus.gain.setTargetAtTime(0, R.ctx.currentTime, .12)
+  setTimeout(() => bus.disconnect(), 1500)
+}
+
+const ICON = { play: 'M4 2l10 6-10 6z', pause: 'M3 2h4v12H3zM9 2h4v12H9z', prev: 'M13 2L5 8l8 6zM2 2h2.5v12H2z', next: 'M3 2l8 6-8 6zM11.5 2H14v12h-2.5z' }
+const ico = d => { const s = document.createElement('span'); s.innerHTML = `<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="${d}" fill="currentColor"/></svg>`; return s }
+const btn = (d, label, fn) => h('button', { 'aria-label': label, title: label, onclick: fn }, ico(d))
+
+const disc = h('div', { class: 'disc', 'aria-hidden': 'true' })
+const jp = h('span', { class: 'jp', 'aria-hidden': 'true' }), nm = h('span', { class: 'nm' }), fm = h('span', { class: 'fm' })
+const play = h('button', { class: 'play', onclick: () => { R.on = !R.on; R.on ? radioStart() : radioStop(); paint() } })
+const arm = h('div', { class: 'arm-wrap', 'aria-hidden': 'true' })
+arm.innerHTML = `<svg viewBox="0 0 244 168" width="244" height="168"><g class="arm" stroke-linecap="round"><path d="M176 20L100 56" stroke="#fbf5e6" stroke-width="3.5"/><path d="M109.5 51.6L98.5 56.8" stroke="#e0452a" stroke-width="7"/><path d="M176 20L189 14" stroke="#fbf5e6" stroke-width="8"/></g><circle cx="176" cy="20" r="9" fill="#fbf5e6"/><circle cx="176" cy="20" r="3" fill="#1f2548"/></svg>`
+const radio = h('div', { class: 'radio', role: 'group', 'aria-label': 'Radio lofi' }, disc, arm,
+  h('div', { class: 'stn', 'aria-live': 'polite' }, jp, nm, fm),
+  h('div', { class: 'ctl' },
+    btn(ICON.prev, 'Station précédente', () => go(-1)), play, btn(ICON.next, 'Station suivante', () => go(1)),
+    h('input', { type: 'range', min: 0, max: 100, value: R.vol, style: `--v:${R.vol}%`, 'aria-label': 'Volume', oninput: e => { R.vol = +e.target.value; e.target.style.setProperty('--v', R.vol + '%');R.master?.gain.setTargetAtTime(level(), R.ctx.currentTime, .05); save() } })))
+
+function paint() {
+  const st = STATIONS[R.i], label = R.on ? 'Mettre la radio en pause' : 'Écouter la radio'
+  radio.classList.toggle('on', R.on)
+  disc.dataset.k = st.jp[0]; jp.textContent = st.jp; nm.textContent = st.name; fm.textContent = 'FM ' + st.fm
+  play.replaceChildren(ico(R.on ? ICON.pause : ICON.play)); play.setAttribute('aria-label', label); play.title = label
+}
+function go(d) {
+  R.i = (R.i + d + STATIONS.length) % STATIONS.length; save()
+  if (R.on) { radioStop(); radioStart() }
+  paint()
+}
+paint()
+document.body.append(radio)
 </script>
 </body>
 </html>

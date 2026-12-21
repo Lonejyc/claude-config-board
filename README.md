@@ -14,6 +14,11 @@ node --test            # tests de lib.mjs
 - **Appliquer** (autre machine) : `git pull`, `node server.mjs`, onglet *Appliquer*. Un aperçu liste ce qui change ; l'application ajoute et met à jour, ne supprime rien, et sauvegarde ce qu'elle remplace.
   Les plugins sont déclarés dans `settings.json` et s'installent au prochain lancement de Claude Code.
 
+- **Diagnostic** : liste ce qui est cassé ou incomplet (lien symbolique cassé, hook vers un script absent ou non exécutable, skill sans `SKILL.md` ou sans description, plugin activé mais non installé, `settings.json` illisible). Les cartes concernées portent un badge « à vérifier ». Les chemins des hooks sont repérés par une heuristique simple : un chemin avec espaces peut donner un faux positif.
+- **Sauvegardes** : liste les dossiers `backups/board-<date>/` avec l'état de chaque fichier (absent, modifié, identique) et restaure un dossier entier. Ce que la restauration remplace est d'abord sauvegardé, donc elle s'annule aussi.
+
+- **Radio** : en bas de la barre latérale, un tourne-disque lofi (4 stations aux gammes japonaises, volume mémorisé). La musique est générée en direct par le navigateur, sans fichier audio, et ne démarre qu'au clic sur ▶.
+
 ## À savoir
 - Relis toujours les hooks de l'aperçu avant d'appliquer un `config/` qui ne vient pas de toi : ce sont des commandes exécutées sur ta machine.
 - Le serveur n'écoute que sur `127.0.0.1` et refuse les requêtes dont l'hôte ou l'origine ne sont pas `localhost`.

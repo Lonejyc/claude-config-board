@@ -1,13 +1,13 @@
 import http from 'node:http'
 import { createHash } from 'node:crypto'
 import {
-  chmodSync, copyFileSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync,
-  realpathSync, renameSync, rmSync, statSync, writeFileSync,
+  accessSync, chmodSync, constants, copyFileSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync,
+  readlinkSync, realpathSync, renameSync, rmSync, statSync, symlinkSync, writeFileSync,
 } from 'node:fs'
 import { homedir } from 'node:os'
 import { basename, dirname, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { fromPortable, safePath, scanSecrets, toPortable } from './lib.mjs'
+import { fromPortable, hookPaths, safePath, scanSecrets, toPortable } from './lib.mjs'
 
 const HOME = homedir()
 const CLAUDE = process.env.CLAUDE_DIR ?? join(HOME, '.claude')
@@ -39,14 +39,17 @@ const stamp = () => new Date().toISOString().replace(/[:.]/g, '-')
 const tilde = abs => '~/' + relative(HOME, abs)
 const hash = s => createHash('sha1').update(s).digest('hex').slice(0, 8)
 
-function walk(dir, { deref }, base = '', depth = 0, acc = []) {
+// links : liste aussi les symlinks ({ rel, abs, link }) au lieu de les ignorer (sans deref).
+function walk(dir, opts, base = '', depth = 0, acc = []) {
+  const { deref, links } = opts
   if (depth > 8) return acc
   for (const e of entries(dir)) {
     if (['.git', 'node_modules', '.DS_Store'].includes(e.name)) continue
     const abs = join(dir, e.name)
     let st
     try { st = deref ? statSync(abs) : lstatSync(abs) } catch { continue }
-    if (st.isDirectory()) walk(abs, { deref }, join(base, e.name), depth + 1, acc)
+    if (st.isDirectory()) walk(abs, opts, join(base, e.name), depth + 1, acc)
+    else if (links && st.isSymbolicLink()) acc.push({ rel: join(base, e.name), abs, link: readlinkSync(abs) })
     else if (st.isFile()) acc.push({ rel: join(base, e.name), abs, size: st.size, mode: st.mode & 0o777 })
   }
   return acc
@@ -132,9 +135,39 @@ function fileItem(category, abs, { name, readonly = false, exportable = true, de
     deletable,
     secrets: [],
     blocked: null,
+    problems: [],
   }
+  if (category === 'skills' && isDir && text === null) item.problems.push({ level: 'bad', text: 'SKILL.md absent' })
+  else if ((category === 'skills' || category === 'agents') && !fm.description) item.problems.push({ level: 'warn', text: 'Pas de description dans le frontmatter' })
   if (exportable) Object.assign(item, scanFiles(exportFiles(item)))
   return item
+}
+
+// Chemins cités par une commande de hook : absent → erreur ; présent en 1er token mais non exécutable → alerte.
+function hookProblems(cmd) {
+  const show = p => (p.startsWith(HOME) ? tilde(p) : p)
+  const out = hookPaths(cmd, HOME).filter(p => !existsSync(p)).map(p => ({ level: 'bad', text: `Fichier introuvable : ${show(p)}` }))
+  const first = hookPaths(cmd.trim().split(/\s+/)[0], HOME)[0]
+  if (first && existsSync(first)) {
+    try { accessSync(first, constants.X_OK) } catch { out.push({ level: 'warn', text: `Non exécutable : ${show(first)}` }) }
+  }
+  return out
+}
+
+// Ce qui n'a pas de carte : settings.json illisible, liens symboliques cassés.
+function globalIssues() {
+  const issues = []
+  if (existsSync(SETTINGS)) {
+    try { JSON.parse(readFileSync(SETTINGS, 'utf8')) } catch (e) { issues.push({ level: 'bad', where: 'settings.json', text: `Illisible : ${e.message}` }) }
+  }
+  const dirs = [[CLAUDE, /\.md$/], [join(CLAUDE, 'agents'), /\.md$/], [join(CLAUDE, 'commands'), /\.md$/], [join(CLAUDE, 'skills'), /^[^.]/], [join(CLAUDE, 'hooks'), /./]]
+  for (const [dir, re] of dirs) {
+    for (const e of entries(dir)) {
+      const abs = join(dir, e.name)
+      if (re.test(e.name) && e.isSymbolicLink() && !existsSync(abs)) issues.push({ level: 'bad', where: tilde(abs), text: `Lien symbolique cassé → ${readlinkSync(abs)}` })
+    }
+  }
+  return issues
 }
 
 function inventory() {
@@ -180,6 +213,7 @@ function inventory() {
           name: event, desc: cmd, display: 'settings.json › hooks', preview: JSON.stringify({ event, matcher: g.matcher, ...h }, null, 2),
           event, command: cmd, matcher: g.matcher, hook: h,
           readonly: true, exportable: true, deletable: false, secrets: scanSecrets(cmd).map(s => ({ ...s, file: 'settings.json' })), blocked: null,
+          problems: h.command ? hookProblems(h.command) : [],
         })
       }
     }
@@ -196,6 +230,7 @@ function inventory() {
       display: 'settings.json › enabledPlugins', preview: JSON.stringify({ enabled: enabled[name] === true, installed: inst ?? null }, null, 2),
       enabled: enabled[name] === true, marketplace: name.split('@')[1],
       readonly: true, exportable: true, deletable: false, secrets: [], blocked: null,
+      problems: enabled[name] === true && !inst ? [{ level: 'warn', text: 'Activé mais non installé : il s\'installera au prochain lancement de Claude Code' }] : [],
     })
   }
 
@@ -208,7 +243,7 @@ function inventory() {
       default: DEFAULT_SETTINGS_KEYS.includes(key),
     }))
 
-  return { items, settingsKeys, claudeDir: tilde(CLAUDE) }
+  return { items, settingsKeys, issues: globalIssues(), claudeDir: tilde(CLAUDE) }
 }
 
 const toPublic = ({ path, file, hook, ...rest }) => ({ ...rest, hasFile: !!file, editable: !rest.readonly && !!file })
@@ -263,6 +298,54 @@ function togglePlugin(name) {
   settings.enabledPlugins = { ...settings.enabledPlugins, [name]: settings.enabledPlugins?.[name] !== true }
   writeSettings(settings)
   return { name, enabled: settings.enabledPlugins[name] }
+}
+
+// ---------- sauvegardes ----------
+
+const BACKUP_NAME = /^board-[\w-]+$/
+
+// Fichiers d'un dossier de sauvegarde, avec leur état face à la config actuelle :
+// absent (à recréer), modified (sera écrasé), same (rien à faire). Un lien n'est jamais écrasé.
+function backupFiles(name) {
+  if (!BACKUP_NAME.test(name ?? '')) fail(400, 'Nom de sauvegarde invalide')
+  const root = join(CLAUDE, 'backups', name)
+  if (!statSync(root, { throwIfNoEntry: false })?.isDirectory()) fail(404, `Sauvegarde introuvable : ${name}`)
+  return walk(root, { links: true }).map(f => {
+    const dest = join(CLAUDE, f.rel)
+    const status = f.link !== undefined
+      ? (lstatSync(dest, { throwIfNoEntry: false }) ? 'same' : 'absent')
+      : !existsSync(dest) ? 'absent' : readFileSync(dest).equals(readFileSync(f.abs)) ? 'same' : 'modified'
+    return { ...f, dest, status }
+  })
+}
+
+function listBackups() {
+  return entries(join(CLAUDE, 'backups'))
+    .filter(e => e.isDirectory() && BACKUP_NAME.test(e.name))
+    .map(e => e.name).sort().reverse().slice(0, 50)
+    .map(name => {
+      const files = backupFiles(name)
+      const m = name.match(/^board-(\d{4}-\d\d-\d\d)T(\d\d)-(\d\d)-(\d\d)-(\d{3})Z/)
+      return {
+        name,
+        date: m ? `${m[1]}T${m[2]}:${m[3]}:${m[4]}.${m[5]}Z` : null,
+        files: files.map(({ rel, status }) => ({ rel, status })),
+        pending: files.filter(f => f.status !== 'same').length,
+      }
+    })
+}
+
+function restoreBackup(name) {
+  const todo = backupFiles(name).filter(f => f.status !== 'same')
+  // tout est validé avant d'écrire : un chemin refusé n'abandonne pas une restauration à moitié faite
+  const dests = todo.map(f => safePath(f.dest, f.link === undefined ? SAFE : { ...SAFE, follow: false }))
+  todo.forEach((f, i) => {
+    if (f.status === 'modified') backupCopy(dests[i]) // la version actuelle part à son tour en sauvegarde
+    mkdirSync(dirname(dests[i]), { recursive: true })
+    if (f.link === undefined) copyFileSync(f.abs, dests[i])
+    else symlinkSync(f.link, dests[i])
+  })
+  return { restored: todo.length, backup: backupDir ? tilde(backupDir) : null }
 }
 
 // ---------- export ----------
@@ -408,6 +491,8 @@ const ROUTES = {
   'PUT /api/file': (_, b) => saveItemFile(b.id, b.content),
   'DELETE /api/item': (q) => deleteItem(q.get('id')),
   'POST /api/plugins/toggle': (_, b) => togglePlugin(b.name),
+  'GET /api/backups': () => listBackups(),
+  'POST /api/backups/restore': (_, b) => restoreBackup(b.name),
   'POST /api/export': (_, b) => doExport(b),
   'GET /api/apply/preview': () => previewApply(),
   'POST /api/apply': () => applyConfig(),

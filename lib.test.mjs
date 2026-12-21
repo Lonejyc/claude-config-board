@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { mkdtempSync, mkdirSync, writeFileSync, symlinkSync, realpathSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { safePath, scanSecrets, toPortable, fromPortable } from './lib.mjs'
+import { hookPaths, safePath, scanSecrets, toPortable, fromPortable } from './lib.mjs'
 
 const base = realpathSync(mkdtempSync(join(tmpdir(), 'board-')))
 const claudeDir = join(base, '.claude')
@@ -82,4 +82,15 @@ test('toPortable / fromPortable : aller-retour avec un autre home', () => {
   assert.equal(portable, '{{HOME}}/.config/iterm2/cc-status')
   assert.equal(fromPortable(portable, '/home/dev'), '/home/dev/.config/iterm2/cc-status')
   assert.equal(fromPortable(portable, '/Users/jocelyn'), src)
+})
+
+test('hookPaths développe ~ et $HOME, retire guillemets et ponctuation', () => {
+  assert.deepEqual(hookPaths('~/.claude/hooks/a.sh', '/h'), ['/h/.claude/hooks/a.sh'])
+  assert.deepEqual(hookPaths('node "$HOME/x/b.js"; echo ok', '/h'), ['/h/x/b.js'])
+  assert.deepEqual(hookPaths("sh '${HOME}/c.sh' /usr/bin/env", '/h'), ['/h/c.sh', '/usr/bin/env'])
+})
+
+test('hookPaths ignore les variables de projet et les commandes sans chemin', () => {
+  assert.deepEqual(hookPaths('"$CLAUDE_PROJECT_DIR"/.claude/hooks/p.sh', '/h'), [])
+  assert.deepEqual(hookPaths('echo done 2>/dev/null', '/h'), [])
 })
