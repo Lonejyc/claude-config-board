@@ -19,7 +19,7 @@ npx prettier --write . # formatage (config dans .prettierrc.json)
 - **Diagnostic** : liste ce qui est cassé ou incomplet (lien symbolique cassé, hook vers un script absent ou non exécutable, skill sans `SKILL.md` ou sans description, plugin activé mais non installé, `settings.json` illisible). Les cartes concernées portent un badge « à vérifier ». Les chemins des hooks sont repérés par une heuristique simple : un chemin avec espaces peut donner un faux positif.
 - **Sauvegardes** : liste les dossiers `backups/board-<date>/` avec l'état de chaque fichier (absent, modifié, identique) et restaure un dossier entier. Ce que la restauration remplace est d'abord sauvegardé, donc elle s'annule aussi.
 
-- **Radio** : en bas de la barre latérale, un tourne-disque lofi (4 stations aux gammes japonaises, volume mémorisé). La musique est générée en direct par le navigateur, sans fichier audio, et ne démarre qu'au clic sur ▶.
+- **Radio** : en bas de la barre latérale, un tourne-disque lofi (5 stations aux gammes japonaises, volume mémorisé). La musique est générée en direct par le navigateur, sans fichier audio, et ne démarre qu'au clic sur ▶.
 
 ## À savoir
 

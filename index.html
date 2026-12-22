@@ -1507,103 +1507,257 @@
     </script>
     <script>
       // ---- radio lofi : musique générée en direct (Web Audio), aucun fichier audio ----
-      // chords : demi-tons depuis root, du plus grave au plus aigu. kick/snare/hat : 16 pas par mesure, 'x' = coup.
+      // a, b : parties de 4 accords, [basse, ...voicing] en demi-tons depuis root.
+      // kick/snare/hat/bass : 16 pas par mesure. hat 'o' = ouvert. bass : x = fondamentale, 5 = quinte, o = octave, a = approche.
+      // keys : pas -> vélocité du piano électrique. p : densité de la mélodie. verb : durée de la réverbe en secondes.
       const STATIONS = [
         {
           fm: '78.1',
           jp: '夜明け',
           name: 'Aube',
           root: 57,
-          scale: [0, 2, 3, 7, 8],
+          scale: [0, 2, 3, 7, 8], // gamme hirajoshi
           bpm: 72,
           swing: 0.6,
-          p: 0.4, // gamme hirajoshi
-          chords: [
-            [0, 3, 7, 14],
-            [-4, 0, 3, 7],
-            [3, 7, 14, 15],
-            [0, 7, 14, 15],
+          p: 0.34,
+          verb: 2.2,
+          leads: ['koto'],
+          keys: { 0: 0.6, 10: 0.35 },
+          a: [
+            [0, 3, 7, 10, 14],
+            [-4, 0, 3, 7, 14],
+            [3, 7, 10, 14, 19],
+            [-5, -2, 2, 5, 10],
           ],
-          kick: 'x.....x..x......',
+          b: [
+            [-7, -4, 0, 3, 7],
+            [-2, 2, 5, 7, 14],
+            [3, 7, 10, 14, 17],
+            [-4, 0, 3, 7, 12],
+          ],
+          kick: 'x......x..x.....',
           snare: '....x.......x...',
-          hat: 'x.x.x.x.x.x.x.x.',
+          hat: 'x.x.x.x.x.x.x.o.',
+          bass: 'x......x..5...a.',
         },
         {
           fm: '83.4',
           jp: '夜雨',
           name: 'Pluie de nuit',
           root: 62,
-          scale: [0, 1, 5, 7, 8],
+          scale: [0, 1, 5, 7, 8], // gamme in, sans batterie
           bpm: 60,
           swing: 0.55,
-          p: 0.25,
-          rain: true, // gamme in, sans batterie
-          chords: [
-            [0, 5, 7, 12],
-            [1, 5, 8, 12],
-            [-4, 0, 5, 7],
-            [-7, 0, 5, 8],
+          p: 0.2,
+          verb: 4.5,
+          rain: true,
+          pad: true,
+          leads: ['flute'],
+          keys: { 6: 0.3 },
+          a: [
+            [0, 7, 12, 17, 19],
+            [1, 5, 8, 12, 17],
+            [-4, 0, 5, 8, 12],
+            [-7, 0, 5, 7, 8],
+          ],
+          b: [
+            [1, 8, 12, 17, 19],
+            [-7, 0, 5, 8, 12],
+            [-4, 5, 8, 12, 19],
+            [-5, 0, 5, 8, 13],
           ],
           kick: '',
           snare: '',
           hat: '',
+          bass: 'x...............',
         },
         {
           fm: '88.7',
           jp: '縁側',
           name: 'Véranda',
           root: 60,
-          scale: [0, 2, 5, 7, 9],
+          scale: [0, 2, 5, 7, 9], // gamme yo
           bpm: 84,
           swing: 0.62,
-          p: 0.45, // gamme yo
-          chords: [
-            [0, 4, 7, 11],
-            [-3, 0, 4, 7],
-            [5, 9, 12, 16],
-            [-5, -1, 2, 4],
+          p: 0.48,
+          verb: 1.6,
+          leads: ['koto'],
+          keys: { 0: 0.7, 6: 0.4, 11: 0.5 },
+          a: [
+            [0, 4, 7, 11, 14],
+            [-3, 0, 4, 7, 11],
+            [2, 5, 9, 12, 16],
+            [-5, -1, 2, 4, 9],
+          ],
+          b: [
+            [-7, 4, 7, 9, 12],
+            [-8, 2, 4, 7, 11],
+            [2, 5, 9, 12, 16],
+            [-5, 0, 2, 5, 9],
           ],
           kick: 'x.......x.x.....',
           snare: '....x.......x...',
-          hat: 'x.xxx.x.x.xxx.x.',
+          hat: 'x.xxx.x.x.xxx.o.',
+          bass: 'x..o..5.x.o.5.a.',
         },
         {
           fm: '94.2',
           jp: '屋台',
           name: 'Yatai',
           root: 65,
-          scale: [0, 4, 5, 7, 11],
+          scale: [0, 4, 5, 7, 11], // gamme ryukyu
           bpm: 78,
           swing: 0.58,
-          p: 0.4, // gamme ryukyu
-          chords: [
-            [0, 4, 7, 11],
-            [5, 9, 12, 16],
-            [4, 7, 11, 14],
-            [7, 11, 14, 16],
+          p: 0.42,
+          verb: 1.8,
+          leads: ['koto', 'flute'], // question / réponse
+          keys: { 0: 0.6, 3: 0.45, 10: 0.5 },
+          a: [
+            [0, 4, 7, 11, 14],
+            [-7, -3, 0, 4, 7],
+            [-8, -1, 2, 4, 7],
+            [-5, -1, 2, 5, 9],
           ],
-          kick: 'x.....x.x.x.....',
+          b: [
+            [-10, -7, -3, 0, 4],
+            [-5, -1, 2, 5, 9],
+            [-8, -1, 2, 4, 7],
+            [-3, 4, 7, 9, 12],
+          ],
+          kick: 'x..x....x.x..x..',
           snare: '....x.......x...',
-          hat: 'x.x.x.x.x.x.x.xx',
+          hat: 'x.x.x.xxx.x.x.ox',
+          bass: 'x..x..o.5.x..5a.',
+        },
+        {
+          fm: '99.7',
+          jp: '祭り',
+          name: 'Matsuri',
+          root: 64,
+          scale: [0, 3, 5, 7, 10], // gamme min'yo
+          bpm: 112,
+          swing: 0.52,
+          p: 0.65,
+          verb: 1.2,
+          hold: 3, // accords courts, à contretemps
+          leads: ['koto', 'flute'],
+          keys: { 2: 0.6, 6: 0.5, 10: 0.65, 14: 0.5 },
+          a: [
+            [0, 3, 7, 10, 14],
+            [-4, 0, 3, 7, 10],
+            [3, 7, 10, 14, 17],
+            [-2, 2, 5, 10, 12],
+          ],
+          b: [
+            [-7, 3, 7, 8, 12],
+            [-5, 2, 5, 7, 10],
+            [-4, 0, 3, 7, 12],
+            [-2, 2, 5, 10, 12],
+          ],
+          kick: 'x...x...x...x.x.',
+          snare: '....x.......x..x',
+          hat: 'xxoxxxoxxxoxxxox',
+          bass: 'x.o.x.o.x.5.o.a.',
         },
       ]
       const hz = m => 440 * 2 ** ((m - 69) / 12)
       const cache = {}
       const fill = (b, f) => {
-        const d = b.getChannelData(0)
-        for (let i = 0; i < d.length; i++) d[i] = f()
+        for (let ch = 0; ch < b.numberOfChannels; ch++) {
+          const d = b.getChannelData(ch)
+          for (let i = 0; i < d.length; i++) d[i] = f(i / d.length)
+        }
         return b
       }
-      const noise = c => (cache.noise ??= fill(c.createBuffer(1, c.sampleRate * 3, c.sampleRate), () => Math.random() * 2 - 1))
+      const buffer = (c, key, secs, f) => (cache[key + c.sampleRate] ??= fill(c.createBuffer(2, c.sampleRate * secs, c.sampleRate), f))
+      const noise = c => buffer(c, 'noise', 3, () => Math.random() * 2 - 1)
       const crackle = c =>
-        (cache.crackle ??= fill(c.createBuffer(1, c.sampleRate * 5, c.sampleRate), () =>
-          Math.random() < 0.0002 ? (Math.random() * 2 - 1) ** 3 : (Math.random() - 0.5) * 0.03,
-        ))
+        buffer(c, 'crackle', 5, () => (Math.random() < 0.00006 ? (Math.random() * 2 - 1) ** 3 : (Math.random() - 0.5) * 0.008))
 
-      function pluck(c, out, t, m, vel) {
-        // corde pincée type koto (Karplus-Strong)
-        const p = Math.round(c.sampleRate / hz(m))
-        const buf = (cache[c.sampleRate + ':' + p] ??= (() => {
+      // ---- briques Web Audio ----
+      const gain = (c, v, out) => {
+        const g = c.createGain()
+        g.gain.value = v
+        if (out) g.connect(out)
+        return g
+      }
+      function filter(c, type, f, out, q = 0.7) {
+        const fl = c.createBiquadFilter()
+        fl.type = type
+        fl.frequency.value = f
+        fl.Q.value = q
+        if (out) fl.connect(out)
+        return fl
+      }
+      function osc(c, type, f, t, end, out, detune = 0) {
+        const o = c.createOscillator()
+        o.type = type
+        o.frequency.value = f
+        o.detune.value = detune
+        o.connect(out)
+        o.start(t)
+        o.stop(end)
+        return o
+      }
+      function burst(c, t, dur, out) {
+        const s = c.createBufferSource()
+        s.buffer = noise(c)
+        s.connect(out)
+        s.start(t, Math.random() * 2)
+        s.stop(t + dur)
+      }
+      function env(c, t, vol, att, dur, out) {
+        const g = gain(c, 0, out)
+        g.gain.setValueAtTime(0.0001, t)
+        g.gain.linearRampToValueAtTime(vol, t + att)
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur)
+        return g
+      }
+      // place un instrument dans la stéréo et dose son envoi vers la réverbe
+      function voice(c, mx, pan, send) {
+        const p = c.createStereoPanner()
+        p.pan.value = pan
+        p.connect(mx.dry)
+        p.connect(gain(c, send, mx.wet))
+        return p
+      }
+
+      // ---- instruments ----
+      function epiano(c, mx, t, m, vel, dur) {
+        const f = hz(m),
+          out = voice(c, mx, ((m % 12) - 6) / 14, 0.35),
+          car = osc(c, 'sine', f, t, t + dur, env(c, t, vel * 0.13, 0.006, dur, out), Math.random() * 6 - 3)
+        mx.trem.connect(out.pan)
+        // FM : un modulateur pour le corps, un aigu très bref pour l'attaque métallique
+        for (const [ratio, depth, decay] of [
+          [1, 0.5 + vel * 1.4, dur * 0.6],
+          [14, vel * 0.5, 0.07],
+        ]) {
+          const g = gain(c, 0)
+          g.gain.setValueAtTime(f * depth, t)
+          g.gain.exponentialRampToValueAtTime(f * 0.02, t + decay)
+          g.connect(car.frequency)
+          osc(c, 'sine', f * ratio, t, t + dur, g)
+        }
+      }
+      function bass(c, mx, t, m, vel, dur) {
+        const f = hz(m),
+          g = gain(c, 0, voice(c, mx, 0, 0.04))
+        g.gain.setValueAtTime(0, t)
+        g.gain.linearRampToValueAtTime(vel, t + 0.01)
+        g.gain.setTargetAtTime(vel * 0.6, t + 0.01, 0.2)
+        g.gain.setTargetAtTime(0, t + dur, 0.06)
+        const lp = filter(c, 'lowpass', 900, gain(c, 0.25, g))
+        lp.frequency.setValueAtTime(900, t)
+        lp.frequency.exponentialRampToValueAtTime(220, t + 0.25)
+        osc(c, 'sine', f, t, t + dur + 0.4, g)
+        osc(c, 'sawtooth', f, t, t + dur + 0.4, lp)
+      }
+      function koto(c, mx, t, m, vel) {
+        // corde pincée (Karplus-Strong). La boucle dure p + 0,5 échantillons, d'où la correction de justesse.
+        const f = hz(m),
+          p = Math.round(c.sampleRate / f - 0.5)
+        const buf = (cache['koto' + c.sampleRate + ':' + p] ??= (() => {
           const b = c.createBuffer(1, c.sampleRate * 2.5, c.sampleRate),
             d = b.getChannelData(0)
           for (let i = 0; i <= p; i++) d[i] = Math.random() * 2 - 1
@@ -1611,81 +1765,167 @@
           return b
         })())
         const s = c.createBufferSource(),
-          g = c.createGain()
+          body = filter(c, 'peaking', 420, env(c, t, vel, 0.002, 2.5, voice(c, mx, 0.3, 0.45)), 1.2)
+        body.gain.value = 6
         s.buffer = buf
-        s.playbackRate.value = (hz(m) * p) / c.sampleRate
-        g.gain.value = vel
-        s.connect(g).connect(out)
+        s.playbackRate.value = (f * (p + 0.5)) / c.sampleRate
+        s.connect(filter(c, 'lowpass', 1500 + vel * 12000, body))
         s.start(t)
         s.stop(t + 2.5)
       }
-      function tone(c, out, t, m, type, vol, att, dur) {
-        const o = c.createOscillator(),
-          g = c.createGain()
-        o.type = type
-        o.frequency.value = hz(m)
-        o.detune.value = Math.random() * 12 - 6
-        g.gain.setValueAtTime(0.0001, t)
-        g.gain.linearRampToValueAtTime(vol, t + att)
-        g.gain.exponentialRampToValueAtTime(0.0001, t + dur)
-        o.connect(g).connect(out)
-        o.start(t)
-        o.stop(t + dur)
+      function flute(c, mx, t, m, vel, dur) {
+        // type shakuhachi : note qui monte vers sa hauteur, souffle, vibrato progressif
+        const f = hz(m),
+          end = t + dur,
+          out = voice(c, mx, -0.3, 0.7),
+          g = env(c, t, vel * 0.35, 0.12, dur, out),
+          o = osc(c, 'sine', f, t, end, g),
+          depth = gain(c, 0, o.frequency)
+        o.frequency.setValueAtTime(f * 0.96, t)
+        o.frequency.exponentialRampToValueAtTime(f, t + 0.12)
+        depth.gain.setValueAtTime(0, t + 0.25)
+        depth.gain.linearRampToValueAtTime(f * 0.012, end)
+        osc(c, 'sine', 5.2, t, end, depth)
+        osc(c, 'sine', f * 2, t, end, gain(c, 0.12, g))
+        burst(c, t, dur, filter(c, 'bandpass', f * 2, env(c, t, vel * 0.5, 0.05, dur, out), 6))
       }
-      function kick(c, out, t, vol) {
-        const o = c.createOscillator(),
-          g = c.createGain()
-        o.frequency.setValueAtTime(130, t)
-        o.frequency.exponentialRampToValueAtTime(42, t + 0.14)
-        g.gain.setValueAtTime(vol, t)
-        g.gain.exponentialRampToValueAtTime(0.001, t + 0.4)
-        o.connect(g).connect(out)
-        o.start(t)
-        o.stop(t + 0.4)
-      }
-      function hit(c, out, t, type, f, vol, dur) {
-        // caisse claire et charleston : bruit filtré
-        const s = c.createBufferSource(),
-          fl = c.createBiquadFilter(),
-          g = c.createGain()
-        s.buffer = noise(c)
-        fl.type = type
-        fl.frequency.value = f
-        g.gain.setValueAtTime(vol, t)
-        g.gain.exponentialRampToValueAtTime(0.001, t + dur)
-        s.connect(fl).connect(g).connect(out)
-        s.start(t, Math.random() * 2)
-        s.stop(t + dur)
-      }
-      const newState = st => ({ k: 4, mel: [...st.scale, ...st.scale.map(s => s + 12)].map(s => st.root + s + (st.root < 63 ? 12 : 0)) })
-      function step(c, out, st, state, n, t, dur) {
-        // n = numéro du 16e de note
-        const i = n % 16,
-          ch = st.chords[(n >> 4) % st.chords.length]
-        const at = t + (i % 2 ? (st.swing - 0.5) * 2 * dur : 0)
-        if (i === 0) ch.forEach((m, k) => tone(c, out, t + k * 0.03, st.root + m, 'triangle', 0.09, 0.25, dur * 15))
-        if (i === 0 || i === 10) tone(c, out, at, st.root + ch[0] - 12, 'triangle', i ? 0.22 : 0.3, 0.02, dur * 5)
-        if (st.kick[i] === 'x') kick(c, out, at, 0.8)
-        if (st.snare[i] === 'x') hit(c, out, at, 'bandpass', 1900, 0.3, 0.2)
-        if (st.hat[i] === 'x') hit(c, out, at, 'highpass', 7500, 0.05 + Math.random() * 0.04, 0.05)
-        if (i % 2 === 0 && Math.random() < st.p) {
-          state.k = Math.max(0, Math.min(state.mel.length - 1, state.k + [-2, -1, -1, 0, 1, 1, 2][(Math.random() * 7) | 0]))
-          pluck(c, out, at, state.mel[state.k], 0.25 + Math.random() * 0.2)
+      function pad(c, mx, t, m, vel, dur) {
+        for (const side of [-1, 1]) {
+          const g = gain(c, 0, voice(c, mx, side * 0.6, 0.5))
+          g.gain.setValueAtTime(0, t)
+          g.gain.linearRampToValueAtTime(vel, t + 1.2)
+          g.gain.setTargetAtTime(0, t + dur, 0.5)
+          const lp = filter(c, 'lowpass', 600, g)
+          lp.frequency.setValueAtTime(600, t)
+          lp.frequency.linearRampToValueAtTime(1600, t + dur * 0.6)
+          lp.frequency.linearRampToValueAtTime(700, t + dur)
+          osc(c, 'sawtooth', hz(m), t, t + dur + 2, lp, side * 9)
         }
+      }
+      function kick(c, mx, t, vel) {
+        const out = voice(c, mx, 0, 0.03),
+          o = osc(c, 'sine', 140, t, t + 0.45, env(c, t, vel, 0.002, 0.45, out))
+        o.frequency.setValueAtTime(140, t)
+        o.frequency.exponentialRampToValueAtTime(45, t + 0.12)
+        burst(c, t, 0.02, filter(c, 'highpass', 2000, env(c, t, vel * 0.25, 0.001, 0.015, out)))
+      }
+      function snare(c, mx, t, vel) {
+        const out = voice(c, mx, 0.08, 0.3)
+        osc(c, 'triangle', 185, t, t + 0.12, env(c, t, vel * 0.7, 0.002, 0.12, out))
+        burst(c, t, 0.22, filter(c, 'bandpass', 2400, env(c, t, vel, 0.002, 0.22, out), 0.8))
+      }
+      function hat(c, mx, t, vel, dur) {
+        burst(c, t, dur, filter(c, 'highpass', 8000, env(c, t, vel, 0.001, dur, voice(c, mx, 0.35, 0.1))))
+      }
+      function drop(c, mx, t) {
+        const f = 1800 + Math.random() * 3500,
+          o = osc(c, 'sine', f, t, t + 0.05, env(c, t, 0.02, 0.002, 0.05, voice(c, mx, Math.random() * 2 - 1, 0.6)))
+        o.frequency.setValueAtTime(f, t)
+        o.frequency.exponentialRampToValueAtTime(f * 1.6, t + 0.05)
+      }
+
+      // ---- composition ----
+      const rand = (lo, hi) => lo + Math.random() * (hi - lo)
+      const newState = st => ({
+        mel: [...st.scale, ...st.scale.map(s => s + 12)].map(s => st.root + s + (st.root < 63 ? 12 : 0)),
+      })
+      function newMotif(st, state) {
+        // 2 mesures : [pas, degré] ; le degré avance par petits intervalles
+        const notes = []
+        let k = 3 + ((Math.random() * 4) | 0)
+        for (let i = 0; i < 32; i += 2) {
+          if (Math.random() > st.p) continue
+          k = Math.max(0, Math.min(state.mel.length - 1, k + [-2, -1, -1, 1, 1, 2][(Math.random() * 6) | 0]))
+          notes.push([i, k])
+        }
+        if (notes.length < 3) return newMotif(st, state)
+        return notes
+      }
+      function step(c, mx, st, state, n, t, dur) {
+        // n = numéro du 16e de note. Forme de 32 mesures : intro, A, B (16-23), pause (24-27), A.
+        const i = n % 16,
+          bar = (n >> 4) % 32,
+          intro = bar < 4,
+          drums = !intro && !(bar >= 24 && bar < 28),
+          part = bar >= 16 && bar < 24 ? st.b : st.a,
+          ch = part[bar % 4],
+          at = t + (i % 2 ? (st.swing - 0.5) * 2 * dur : 0) + rand(0, 0.008)
+
+        if (n % 512 === 0) {
+          state.motif = newMotif(st, state)
+          // réponse : même début, les deux dernières notes changent
+          state.answer = state.motif.map(([s, k], j) => [s, j < state.motif.length - 2 ? k : Math.max(0, k - 2)])
+        }
+        if (st.pad && i === 0) ch.slice(1, 4).forEach(m => pad(c, mx, t, st.root + m, 0.022, dur * 16))
+        if (st.keys[i])
+          ch.slice(1).forEach((m, k) => epiano(c, mx, at + k * 0.016, st.root + m, st.keys[i] * rand(0.85, 1.1), dur * (st.hold ?? 12)))
+
+        const b = st.bass[i]
+        if (b !== '.' && (!intro || i === 0)) {
+          const next = part[(bar + 1) % 4][0],
+            m = { x: ch[0], 5: ch[0] + 7, o: ch[0] + 12, a: next - 1 }[b]
+          bass(c, mx, at, st.root + m - 12, 0.22 * rand(0.85, 1.05), dur * (st.pad ? 14 : 2.5))
+        }
+
+        if (drums) {
+          const fillIn = bar % 8 === 7 && i > 12 && st.snare
+          if (st.kick[i] === 'x') kick(c, mx, at, 0.6)
+          if (st.snare[i] === 'x') snare(c, mx, at, 0.22 * rand(0.9, 1.05))
+          else if (fillIn) snare(c, mx, at, 0.05 * (i - 11))
+          else if (st.snare && (i === 7 || i === 15) && Math.random() < 0.3) snare(c, mx, at, 0.04)
+          if (st.hat[i] === 'x') hat(c, mx, at, (i % 4 ? 0.035 : 0.065) * rand(0.7, 1.2), 0.05)
+          if (st.hat[i] === 'o') hat(c, mx, at, 0.04, 0.3)
+        }
+
+        if (!intro) {
+          const phrase = (bar >> 1) % 4, // 4 phrases de 2 mesures : motif, réponse, motif, réponse
+            pos = (bar % 2) * 16 + i,
+            lead = st.leads[phrase % st.leads.length]
+          for (const [s, k] of phrase % 2 ? state.answer : state.motif) {
+            if (s !== pos) continue
+            const m = state.mel[k],
+              vel = rand(0.2, 0.34)
+            if (lead === 'koto') koto(c, mx, at, m, vel)
+            else flute(c, mx, at, m, vel * 0.8, dur * rand(5, 9))
+          }
+        }
+        if (st.rain && Math.random() < 0.35) drop(c, mx, at)
+      }
+
+      // ---- sortie ----
+      function chain(c, vol) {
+        // bus -> pleurage de cassette -> passe-bas -> compresseur -> saturation douce -> volume
+        const master = gain(c, vol, c.destination),
+          sat = c.createWaveShaper(),
+          comp = c.createDynamicsCompressor()
+        sat.curve = Float32Array.from({ length: 1025 }, (_, i) => Math.tanh((i / 512 - 1) * 1.2) / 1.2)
+        sat.connect(master)
+        comp.connect(sat)
+        const wow = c.createDelay(0.05)
+        wow.delayTime.value = 0.006
+        wow.connect(filter(c, 'lowpass', 9000, comp))
+        osc(c, 'sine', 0.4, 0, 1e9, gain(c, 0.0008, wow.delayTime))
+        return { input: wow, master }
+      }
+      function station(c, out, st) {
+        // le mixage d'une station : direct + réverbe, coupés ensemble au changement
+        const dry = gain(c, 1, out),
+          conv = c.createConvolver(),
+          trem = gain(c, 0.25)
+        conv.buffer = buffer(c, 'verb' + st.verb, st.verb, x => (Math.random() * 2 - 1) * (1 - x) ** 3)
+        conv.connect(dry)
+        const lfo = osc(c, 'sine', 4.2, 0, 1e9, trem)
+        return { dry, wet: gain(c, 1, conv), trem, lfo }
       }
       function bed(c, out, st) {
         // craquements de vinyle en continu, plus la pluie si la station en a
-        const layers = [[crackle(c), 'highpass', 1500, 0.5], ...(st.rain ? [[noise(c), 'lowpass', 1500, 0.12]] : [])].map(
+        const layers = [[crackle(c), 'highpass', 1500, 0.18], ...(st.rain ? [[noise(c), 'lowpass', 2200, 0.07]] : [])].map(
           ([buf, type, f, vol]) => {
             const s = c.createBufferSource(),
-              fl = c.createBiquadFilter(),
-              g = c.createGain()
+              g = gain(c, vol, out)
             s.buffer = buf
             s.loop = true
-            fl.type = type
-            fl.frequency.value = f
-            g.gain.value = vol
-            s.connect(fl).connect(g).connect(out)
+            s.connect(filter(c, type, f, g))
             s.start(0, Math.random() * 2)
             return [s, g]
           },
@@ -1699,19 +1939,10 @@
       function tune(c, out) {
         // le « chhhh » entre deux stations
         const t = c.currentTime,
-          s = c.createBufferSource(),
-          f = c.createBiquadFilter(),
-          g = c.createGain()
-        s.buffer = noise(c)
-        f.type = 'bandpass'
-        f.Q.value = 2
+          f = filter(c, 'bandpass', 500, env(c, t, 0.14, 0.01, 0.5, out), 2)
         f.frequency.setValueAtTime(500, t)
         f.frequency.exponentialRampToValueAtTime(3500, t + 0.45)
-        g.gain.setValueAtTime(0.18, t)
-        g.gain.exponentialRampToValueAtTime(0.001, t + 0.5)
-        s.connect(f).connect(g).connect(out)
-        s.start(t, Math.random() * 2)
-        s.stop(t + 0.5)
+        burst(c, t, 0.5, f)
       }
 
       const R = { ctx: null, on: false, i: 0, vol: 55 }
@@ -1728,25 +1959,17 @@
       function radioStart() {
         const st = STATIONS[R.i]
         if (!R.ctx) {
-          const c = (R.ctx = new AudioContext()),
-            comp = c.createDynamicsCompressor()
-          R.lp = c.createBiquadFilter()
-          R.lp.type = 'lowpass'
-          R.lp.frequency.value = 3200 // le côté « cassette »
-          R.master = c.createGain()
-          R.master.gain.value = level()
-          R.lp.connect(comp)
-          comp.connect(R.master)
-          R.master.connect(c.destination)
+          R.ctx = new AudioContext()
+          R.chain = chain(R.ctx, level())
+          R.master = R.chain.master
         }
         const c = R.ctx,
-          bus = (R.bus = c.createGain()),
+          mx = (R.mx = station(c, R.chain.input, st)),
           dur = 60 / st.bpm / 4,
           state = newState(st)
         c.resume()
-        bus.gain.setValueAtTime(0, c.currentTime)
-        bus.gain.linearRampToValueAtTime(1, c.currentTime + 0.6)
-        bus.connect(R.lp)
+        mx.dry.gain.setValueAtTime(0, c.currentTime)
+        mx.dry.gain.linearRampToValueAtTime(1, c.currentTime + 0.6)
         R.stopBed = bed(c, R.master, st)
         tune(c, R.master)
         let n = 0,
@@ -1754,17 +1977,20 @@
         // ponytail: interval JS + 1 s d'avance ; un onglet très ralenti par le navigateur finirait par couper, un AudioWorklet règle ça
         R.timer = setInterval(() => {
           while (next < c.currentTime + 1) {
-            step(c, bus, st, state, n++, next, dur)
+            step(c, mx, st, state, n++, next, dur)
             next += dur
           }
         }, 200)
       }
       function radioStop() {
-        const bus = R.bus
+        const mx = R.mx
         clearInterval(R.timer)
         R.stopBed()
-        bus.gain.setTargetAtTime(0, R.ctx.currentTime, 0.12)
-        setTimeout(() => bus.disconnect(), 1500)
+        mx.dry.gain.setTargetAtTime(0, R.ctx.currentTime, 0.12)
+        setTimeout(() => {
+          mx.lfo.stop()
+          mx.dry.disconnect()
+        }, 1500)
       }
 
       const ICON = {
