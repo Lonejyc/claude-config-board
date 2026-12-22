@@ -183,6 +183,21 @@ test("export : un secret dans la déclaration d'un marketplace bloque l'export",
   assert.match(r.json.error, /secret détecté/)
 })
 
+test("plugins : un désactivé n'est pas exportable, la suppression le retire et le sauvegarde", async t => {
+  const s = await boot(t)
+  const settingsPath = join(s.claude, 'settings.json')
+  const installedPath = join(s.claude, 'plugins', 'installed_plugins.json')
+  put(settingsPath, JSON.stringify({ enabledPlugins: { 'p@m': false, 'q@m': true } }))
+  put(installedPath, JSON.stringify({ version: 2, plugins: { 'p@m': [{}], 'q@m': [{}] } }))
+  assert.equal((await exportIds(s, ['plugin:p@m'])).status, 400)
+
+  assert.equal((await s.request('DELETE', '/api/item?id=plugin%3Ap%40m')).status, 200)
+  assert.deepEqual(JSON.parse(readFileSync(settingsPath, 'utf8')).enabledPlugins, { 'q@m': true })
+  assert.deepEqual(Object.keys(JSON.parse(readFileSync(installedPath, 'utf8')).plugins), ['q@m'])
+  const [backup] = readdirSync(join(s.claude, 'backups'))
+  assert.ok(existsSync(join(s.claude, 'backups', backup, 'plugins', 'installed_plugins.json')))
+})
+
 // ---------- application ----------
 
 test('apply : ajoute fichiers et hooks, sauvegarde ce qui est remplacé', async t => {

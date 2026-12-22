@@ -330,8 +330,8 @@ function inventory() {
       enabled: enabled[name] === true,
       marketplace: name.split('@')[1],
       readonly: true,
-      exportable: true,
-      deletable: false,
+      exportable: enabled[name] === true,
+      deletable: true,
       secrets: [],
       blocked: null,
       problems:
@@ -391,6 +391,7 @@ function saveItemFile(id, content) {
 function deleteItem(id) {
   const it = findItem(id)
   if (!it.deletable) fail(403, 'Cet élément ne peut pas être supprimé')
+  if (it.category === 'plugins') return removePlugin(it.name)
   const abs = safePath(it.path, { ...SAFE, follow: false }) // un symlink : seul le lien est déplacé
   const dest = join(backupRoot(), it.rel)
   mkdirSync(dirname(dest), { recursive: true })
@@ -408,6 +409,24 @@ function togglePlugin(name) {
   settings.enabledPlugins = { ...settings.enabledPlugins, [name]: settings.enabledPlugins?.[name] !== true }
   writeSettings(settings)
   return { name, enabled: settings.enabledPlugins[name] }
+}
+
+// Retire la déclaration (settings.json) et l'installation (installed_plugins.json) ; le cache reste en place.
+function removePlugin(name) {
+  const path = join(CLAUDE, 'plugins', 'installed_plugins.json')
+  const installed = readJson(path, {})
+  if (installed.plugins?.[name]) {
+    safePath(path, SAFE)
+    backupCopy(path)
+    delete installed.plugins[name]
+    writeFileSync(path, JSON.stringify(installed, null, 2) + '\n')
+  }
+  const settings = readJson(SETTINGS, {})
+  if (settings.enabledPlugins?.[name] !== undefined) {
+    delete settings.enabledPlugins[name]
+    writeSettings(settings)
+  }
+  return { deleted: true, backup: tilde(backupRoot()) }
 }
 
 // ---------- sauvegardes ----------

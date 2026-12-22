@@ -887,6 +887,9 @@
             keys: new Set(S.inv.settingsKeys.filter(k => k.default && !k.secrets.length).map(k => k.key)),
           }
         }
+        // un élément supprimé ou désactivé sort de la sélection d'export
+        const exportable = new Set(S.inv.items.filter(i => i.exportable).map(i => i.id))
+        S.exp.ids.forEach(id => exportable.has(id) || S.exp.ids.delete(id))
         render()
       }
       const run = async (fn, okText) => {
@@ -943,6 +946,7 @@
           r => `${r.name} : ${r.enabled ? 'activé' : 'désactivé'}. Prise en compte au prochain démarrage de Claude Code.`,
         ).then(() => {
           S.sel = S.inv.items.find(i => i.id === it.id)
+          if (S.sel?.enabled) S.exp.ids.add(it.id)
           render()
         })
       const doExport = () =>
@@ -1081,7 +1085,7 @@
               'Supprimer',
             ),
           S.confirmDel && [
-            h('span', {}, 'Déplacer dans backups/ ?'),
+            h('span', {}, it.category === 'plugins' ? 'Désinstaller ce plugin ?' : 'Déplacer dans backups/ ?'),
             h('button', { class: 'danger', onclick: deleteItem }, 'Confirmer'),
             h(
               'button',
@@ -1241,7 +1245,7 @@
       }
       function exportView() {
         const groups = CATS.filter(([c]) => c !== 'synced').map(([cat, label]) => {
-          const list = items(cat)
+          const list = items(cat).filter(i => i.exportable)
           if (!list.length) return null
           const free = list.filter(i => !blockedReason(i))
           const all = free.length > 0 && free.every(i => S.exp.ids.has(i.id))
