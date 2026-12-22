@@ -34,7 +34,7 @@ const put = (path, content) => {
 }
 
 // Un serveur par test : copie du code dans un dossier temporaire (donc son config/ à lui) et HOME factice.
-async function boot(t) {
+async function boot(t, extraEnv = {}) {
   const base = realpathSync(mkdtempSync(join(tmpdir(), 'board-srv-')))
   const home = join(base, 'home')
   const app = join(base, 'app')
@@ -43,7 +43,7 @@ async function boot(t) {
   mkdirSync(app)
   for (const f of ['server.mjs', 'lib.mjs', 'index.html']) copyFileSync(join(SRC, f), join(app, f))
   const port = await freePort()
-  const env = { ...process.env, HOME: home, PORT: String(port) }
+  const env = { ...process.env, HOME: home, PORT: String(port), ...extraEnv }
   delete env.CLAUDE_DIR
   const child = spawn(process.execPath, ['server.mjs'], { cwd: app, env, stdio: ['ignore', 'pipe', 'inherit'] })
   t.after(() => child.kill())
@@ -149,6 +149,15 @@ test('export : les chemins sont rendus portables ({{HOME}})', async t => {
   put(join(s.claude, 'agents', 'a.md'), AGENT + `voir ${s.home}/x\n`)
   assert.equal((await exportIds(s, ['agents:agents/a.md'])).status, 200)
   assert.match(readFileSync(join(s.config, 'files', 'agents', 'a.md'), 'utf8'), /\{\{HOME\}\}\/x/)
+})
+
+test("export : CONFIG_DIR écrit hors du dossier de l'app", async t => {
+  const dir = join(realpathSync(mkdtempSync(join(tmpdir(), 'board-cfg-'))), 'config')
+  const s = await boot(t, { CONFIG_DIR: dir })
+  put(join(s.claude, 'agents', 'a.md'), 'bonjour')
+  assert.equal((await exportIds(s, ['agents:agents/a.md'])).status, 200)
+  assert.ok(existsSync(join(dir, 'manifest.json')))
+  assert.ok(!existsSync(s.config))
 })
 
 test("export : un symlink de skill qui sort du périmètre n'est pas exporté", async t => {

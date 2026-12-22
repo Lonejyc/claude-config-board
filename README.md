@@ -8,6 +8,26 @@ node --test            # tests de lib.mjs et du serveur
 npx prettier --write . # formatage (config dans .prettierrc.json)
 ```
 
+## App Mac
+
+Pour les Mac sous macOS 13.5 ou plus, Apple Silicon ou Intel, sans Node à installer : télécharge `Claude-Config-Board.dmg` depuis la page _Releases_ du dépôt, ouvre-le et glisse l'app dans _Applications_.
+
+Dans l'app, `config/` se trouve dans `~/Documents/Claude Config Board/config`. Pour la partager entre machines, fais de `~/Documents/Claude Config Board` un dépôt git.
+
+### Construire et publier
+
+`./build.sh` produit `dist/Claude-Config-Board.dmg` (outils en ligne de commande Xcode requis). Sans certificat, le `.dmg` ne sert qu'à tester : macOS le bloque une fois téléchargé. Pour distribuer, une seule fois :
+
+1. Adhérer à l'Apple Developer Program et créer un certificat _Developer ID Application_.
+2. `xcrun notarytool store-credentials board` (identifiant Apple, Team ID, mot de passe d'application).
+
+Puis à chaque version (numéro à monter dans `app/Info.plist`) :
+
+```
+SIGN_ID="Developer ID Application: Nom (TEAMID)" NOTARY_PROFILE=board ./build.sh
+gh release create v1.0.0 dist/Claude-Config-Board.dmg --title v1.0.0 --generate-notes
+```
+
 ## Utilisation
 
 - **Explorer** : instructions, agents, commandes, skills, plugins, hooks. Éditer et supprimer sont possibles ; chaque modification ou suppression est d'abord sauvegardée dans `~/.claude/backups/board-<date>/` (rien n'est effacé pour de bon).

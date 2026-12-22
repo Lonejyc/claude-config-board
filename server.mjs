@@ -27,7 +27,7 @@ const HOME = homedir()
 const CLAUDE = process.env.CLAUDE_DIR ?? join(HOME, '.claude')
 const AGENTS = join(HOME, '.agents', 'skills') // cible des symlinks de skills
 const HERE = dirname(fileURLToPath(import.meta.url))
-const CONFIG = join(HERE, 'config')
+const CONFIG = process.env.CONFIG_DIR ?? join(HERE, 'config') // l'app Mac le sort de son bundle signé
 const PORT = Number(process.env.PORT ?? 4747)
 const SETTINGS = join(CLAUDE, 'settings.json')
 const SAFE = {
@@ -532,7 +532,7 @@ function doExport({ ids = [], settingsKeys = [] }) {
   const leak = scanSecrets(JSON.stringify(out, null, 2))[0]
   if (leak) fail(400, `settings.json exporté : secret détecté (${leak.rule})`)
 
-  if (basename(CONFIG) !== 'config' || dirname(CONFIG) !== HERE) fail(500, 'Dossier config invalide')
+  if (basename(CONFIG) !== 'config') fail(500, 'Dossier config invalide')
   rmSync(CONFIG, { recursive: true, force: true })
   let written = 0
   for (const it of picked) {
@@ -722,3 +722,6 @@ const server = http.createServer(async (req, res) => {
 })
 
 server.listen(PORT, '127.0.0.1', () => console.log(`Board : http://localhost:${PORT}  (config : ${tilde(CLAUDE)})`))
+
+// App Mac : stdin se ferme quand la fenêtre disparaît (même tuée), le serveur ne doit pas lui survivre.
+if (process.env.BOARD_APP) process.stdin.on('end', () => process.exit()).resume()
