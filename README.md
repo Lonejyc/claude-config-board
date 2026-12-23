@@ -10,7 +10,23 @@ npx prettier --write . # formatage (config dans .prettierrc.json)
 
 ## App Mac
 
-Pour les Mac sous macOS 13.5 ou plus, Apple Silicon ou Intel, sans Node à installer : télécharge `Claude-Config-Board.dmg` depuis la page _Releases_ du dépôt, ouvre-le et glisse l'app dans _Applications_.
+Pour les Mac sous macOS 13.5 ou plus, Apple Silicon ou Intel, sans Node à installer.
+
+### Installer
+
+1. Télécharge `Claude-Config-Board.dmg` depuis la [page des releases](https://github.com/Lonejyc/claude-config-board/releases) et ouvre-le.
+2. Glisse _Claude Config Board_ sur **Applications**.
+3. L'app n'est pas encore notarisée par Apple : macOS la bloque au premier lancement. Ouvre-la une fois, puis va dans _Réglages Système → Confidentialité et sécurité_ et clique sur **Ouvrir quand même**. Ou, dans le Terminal :
+
+   ```
+   xattr -dr com.apple.quarantine "/Applications/Claude Config Board.app"
+   ```
+
+   Cela lève la protection de macOS pour cette app : ne le fais que si tu fais confiance à ce dépôt.
+
+Ensuite l'app se met à jour seule : elle cherche une nouvelle version au démarrage, et le menu _Claude Config Board_ propose alors **Installer la version … et relancer**. Les mises à jour sont signées et vérifiées avant installation.
+
+Pour désinstaller, mets l'app à la corbeille. Tes exports restent dans `~/Documents/Claude Config Board`.
 
 Dans l'app, `config/` se trouve dans `~/Documents/Claude Config Board/config`. Pour la partager entre machines, fais de `~/Documents/Claude Config Board` un dépôt git.
 
@@ -21,12 +37,17 @@ Dans l'app, `config/` se trouve dans `~/Documents/Claude Config Board/config`. P
 1. Adhérer à l'Apple Developer Program et créer un certificat _Developer ID Application_.
 2. `xcrun notarytool store-credentials board` (identifiant Apple, Team ID, mot de passe d'application).
 
-Puis à chaque version (numéro à monter dans `app/Info.plist`) :
+Les mises à jour sont signées avec une clé privée gardée hors du dépôt, dans `~/.config/claude-config-board/update.key`. **Sauvegarde-la** : sans elle, les apps installées refuseront toute nouvelle version. (Pour un fork : `swift app/sign.swift keygen`, puis reporte la clé publique et l'URL dans `app/updater.swift` et `app/sign.swift`.)
+
+Puis à chaque version (numéro à monter dans `app/Info.plist`, notes dans `docs/releases/`) :
 
 ```
 SIGN_ID="Developer ID Application: Nom (TEAMID)" NOTARY_PROFILE=board ./build.sh
-gh release create v1.0.0 dist/Claude-Config-Board.dmg --title v1.0.0 --generate-notes
+gh release create v1.0.0 dist/Claude-Config-Board.dmg dist/Claude-Config-Board.app.tar.gz dist/latest.json \
+  --title v1.0.0 --notes-file docs/releases/1.0.0.md
 ```
+
+Une release marquée _pre-release_ n'est pas proposée en mise à jour.
 
 ## Utilisation
 

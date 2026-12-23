@@ -8,6 +8,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
   let server = Process()
   var window: NSWindow!
   let web = WKWebView()
+  let updater = Updater()
 
   func applicationDidFinishLaunching(_ note: Notification) {
     window = NSWindow(
@@ -20,6 +21,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     window.makeKeyAndOrderFront(nil)
     NSApp.activate(ignoringOtherApps: true)
     start()
+    let appMenu = NSApp.mainMenu!.items[0].submenu!
+    appMenu.insertItem(updater.item, at: 0)
+    appMenu.insertItem(.separator(), at: 1)
+    updater.run()
   }
 
   func start() {

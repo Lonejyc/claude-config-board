@@ -8,6 +8,9 @@ cd "$(dirname "$0")"
 NODE=v26.15.1
 APP="dist/Claude Config Board.app"
 DMG=dist/Claude-Config-Board.dmg
+TAR=dist/Claude-Config-Board.app.tar.gz
+KEY="$HOME/.config/claude-config-board/update.key"
+VOL="Claude Config Board"
 CACHE=dist/cache
 
 mkdir -p "$CACHE"
@@ -19,14 +22,14 @@ for arch in arm64 x64; do
   tar -xzf "$CACHE/$tar" -C "$CACHE" "node-$NODE-darwin-$arch/bin/node" "node-$NODE-darwin-$arch/LICENSE"
 done
 
-rm -rf "$APP" "$DMG" dist/dmg
+rm -rf "$APP" "$DMG" dist/dmg dist/rw.dmg "$TAR" dist/latest.json
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp app/Info.plist "$APP/Contents/"
 cp app/icon.icns server.mjs lib.mjs index.html "$APP/Contents/Resources/"
 cp "$CACHE/node-$NODE-darwin-arm64/LICENSE" "$APP/Contents/Resources/NODE-LICENSE"
 lipo -create "$CACHE/node-$NODE-darwin-arm64/bin/node" "$CACHE/node-$NODE-darwin-x64/bin/node" -output "$APP/Contents/Resources/node"
 for arch in arm64 x86_64; do
-  swiftc -O -target "$arch-apple-macos13.5" app/main.swift -o "$CACHE/board-$arch"
+  swiftc -O -target "$arch-apple-macos13.5" app/main.swift app/updater.swift -o "$CACHE/board-$arch"
 done
 lipo -create "$CACHE/board-arm64" "$CACHE/board-x86_64" -output "$APP/Contents/MacOS/board"
 
@@ -39,11 +42,46 @@ codesign "$@" --entitlements app/node.entitlements "$APP/Contents/Resources/node
 codesign "$@" "$APP"
 codesign --verify --strict "$APP"
 
+# archive de mise à jour, faite après la signature ; sans fichiers « ._ » parasites, qui empêcheraient l'installation
+if [ -f "$KEY" ]; then
+  COPYFILE_DISABLE=1 tar -czf "$TAR" -C dist "Claude Config Board.app"
+  swift app/sign.swift "$TAR"
+else
+  echo "Pas de clé de mise à jour ($KEY) : ni archive ni latest.json."
+fi
+
 mkdir dist/dmg
 cp -R "$APP" dist/dmg/
 ln -s /Applications dist/dmg/Applications
-hdiutil create -quiet -volname "Claude Config Board" -srcfolder dist/dmg -format UDZO "$DMG"
-rm -rf dist/dmg
+# image modifiable, mise en page de la fenêtre (icônes côte à côte), puis compression
+hdiutil detach -quiet "/Volumes/$VOL" 2>/dev/null || true
+hdiutil create -quiet -volname "$VOL" -srcfolder dist/dmg -fs HFS+ -format UDRW dist/rw.dmg
+hdiutil attach -quiet dist/rw.dmg -mountpoint "/Volumes/$VOL" -noautoopen
+osascript <<APPLESCRIPT || echo "Mise en page de la fenêtre ignorée (Finder indisponible) : l'image reste utilisable."
+tell application "Finder"
+  tell disk "$VOL"
+    open
+    set current view of container window to icon view
+    set toolbar visible of container window to false
+    set statusbar visible of container window to false
+    set the bounds of container window to {200, 120, 740, 460}
+    set opts to the icon view options of container window
+    set arrangement of opts to not arranged
+    set icon size of opts to 112
+    set position of item "Claude Config Board.app" of container window to {135, 150}
+    set position of item "Applications" of container window to {405, 150}
+    close
+    open
+    update without registering applications
+    delay 1
+    close
+  end tell
+end tell
+APPLESCRIPT
+sync
+hdiutil detach -quiet "/Volumes/$VOL"
+hdiutil convert -quiet dist/rw.dmg -format UDZO -imagekey zlib-level=9 -o "$DMG"
+rm -rf dist/dmg dist/rw.dmg
 
 if [ -n "${SIGN_ID:-}" ] && [ -n "${NOTARY_PROFILE:-}" ]; then
   codesign --sign "$SIGN_ID" --timestamp "$DMG"
